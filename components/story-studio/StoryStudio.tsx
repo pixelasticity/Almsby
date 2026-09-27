@@ -226,12 +226,13 @@ export default function StoryStudio({ product }: { product: StudioProduct }) {
         </div>
       )}
 
-      {/* Panel visibility. Below 768px the mobile tabs show ONE column at a
-          time; on desktop all three columns are always visible (the tabs are
-          hidden there). This is CSS-scoped on purpose — it used to be inline
-          `style={{ display: … }}`, and an inline style beats the desktop media
-          query, so the phone preview was permanently hidden on desktop no matter
-          what the maker clicked. */}
+      {/* Panel visibility. Two panes: the editor column (which carries the
+          passport data inline) and the phone preview. Below 768px the mobile
+          tabs show ONE pane at a time; on desktop both are always visible (the
+          tabs are hidden there). This is CSS-scoped on purpose — it used to be
+          inline `style={{ display: … }}`, and an inline style beats the desktop
+          media query, so the phone preview was permanently hidden on desktop no
+          matter what the maker clicked. */}
       <main className={styles.main}>
         <div
           className={`${styles.editPanel} ${
@@ -293,17 +294,18 @@ export default function StoryStudio({ product }: { product: StudioProduct }) {
               savedPhotos={savedPhotos}
               onChange={setPhotos}
             />
-          </div>
-        </div>
 
-                {/* Passport data — shown alongside the editor on wide screens,
-            full-width below the editor on mobile. Shares the edit tab's visibility. */}
-        <div
-          className={`${styles.passportPanel} ${
-            activeTab === "preview" ? styles.hideOnMobilePreview : ""
-          }`}
-        >
-          <PassportSummary product={product} />
+            {/* Passport data rides inside the editor's scroll column, under the
+                photos, rather than in its own middle panel. As a third column it
+                squeezed the writing surface on every laptop width and jumped
+                around as panels toggled; as part of the editor flow it stays put
+                and the studio is a clean two-pane layout (write left, preview
+                right). It is reference data here, not the consumer's page — the
+                consumer's passport renders inside the phone preview below. */}
+            <div className={styles.passportSection}>
+              <PassportSummary product={product} />
+            </div>
+          </div>
         </div>
 
         <div

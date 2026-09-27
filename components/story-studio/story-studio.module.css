@@ -98,19 +98,12 @@
   font-weight: 700;
 }
 
-/* Passport data panel — beside the editor on wide screens, full-width
-   below the editor on mobile. Shares the edit tab's visibility lifecycle. */
-.passportPanel {
-  flex: 0 0 280px;
-  padding: var(--space-10);
-  border-left: 1px solid var(--border);
-}
-
-@media (max-width: 767px) {
-  .passportPanel {
-    flex: 0 0 auto;
-    width: 100%;
-  }
+/* Passport data rides inside the editor's scroll column (under the photos).
+   It used to be its own flex column between editor and preview; as a third
+   pane it ate 280px of horizontal space from the writing surface and reflowed
+   every time a panel toggled. Margins only — the card itself is .passport. */
+.passportSection {
+  margin-top: var(--space-12);
 }
 
 .sectionTitle {

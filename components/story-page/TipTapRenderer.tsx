@@ -37,19 +37,33 @@ type TipTapRendererProps = {
   content: TipTapNode | TipTapNode[] | null;
 };
 
+/** True when a block node has no renderable children (TipTap stores an empty
+ *  block as `{ "type": "paragraph" }` with no `content` at all). */
+function isEmptyBlock(children: ReactNode[] | undefined): boolean {
+  return children === undefined || children.length === 0;
+}
+
 function renderNode(node: TipTapNode, key: number): ReactNode {
   switch (node.type) {
     case "heading": {
       const level = Math.min(Math.max((node.attrs?.level as number) ?? 2, 2), 6);
       const children = node.content?.map((child, i) => renderNode(child, i));
       const Heading = `h${level}` as "h2" | "h3" | "h4" | "h5" | "h6";
-      return (
-        <Heading key={key}>{children ?? "Untitled Heading"}</Heading>
-      );
+      // An empty heading renders NOTHING. It once rendered "Untitled Heading" —
+      // a developer filler string that leaked onto the public story page and
+      // read as real copy to a shopper. Never substitute invented text here.
+      if (isEmptyBlock(children)) return null;
+      return <Heading key={key}>{children}</Heading>;
     }
     case "paragraph": {
       const children = node.content?.map((child, i) => renderNode(child, i));
-      return <p key={key}>{children ?? "Paragraph content goes here..."}</p>;
+      // An empty paragraph renders a preserved blank line (`<br />`, the
+      // convention that keeps vertical spacing without inventing copy). It once
+      // rendered "Paragraph content goes here..." — the same leak as above:
+      // a trailing empty paragraph (what TipTap leaves after the last Enter)
+      // printed that filler on the live page.
+      if (isEmptyBlock(children)) return <p key={key}><br /></p>;
+      return <p key={key}>{children}</p>;
     }
     case "text":
       return renderMarks(node);

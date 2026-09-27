@@ -163,11 +163,38 @@ were found; neither is visible by reading the component, which is why both shipp
    — on desktop `activeTab` is permanently `"edit"` (the tab bar is hidden there),
    so `.previewPanel` stayed `display: none` with no control that could bring it
    back. Visibility is now CSS scoped to `max-width: 767px`, where the tabs exist,
-   and all three columns show on desktop. The same mobile block makes
+   and the preview shows on desktop (see 3 for what the column count became). The
+   same mobile block makes
    `.previewInner` static: it is `position: absolute` inside a panel that has no
    fixed height on mobile, and an absolute child of a zero-height box paints
    nothing — so even the mobile tab, when it did show the panel, showed an empty
    frame.
+3. **The passport data no longer sat beside the editor.** Follow-on from (2): with
+   the preview panel now visible on desktop, the studio was three columns
+   (editor | 280px passport | 450px phone), which squeezed the writing surface to
+   ~470px on a 1280px laptop and reflowed the passport on every panel toggle.
+   The passport is now a block inside the editor's own scroll column, under the
+   photos, and the studio is a clean two-pane layout again (write left, live
+   phone right). Judgment call, confirmed with the product owner: passport data
+   is authoring *reference* in the studio, so it belongs with what the maker is
+   writing, not in a third rail. (The preview-vs-public parity gap below is
+   unchanged by this: the phone frame still omits its own passport block.)
+4. **The public story page rendered "Paragraph content goes here..."** Real bug,
+   and not the one first suspected: `TipTapRenderer` substituted developer filler
+   text for *empty* blocks — `"Paragraph content goes here..."` for an empty
+   paragraph, `"Untitled Heading"` for an empty heading. TipTap stores an empty
+   block as `{ "type": "paragraph" }` with no `content`, and an empty trailing
+   paragraph is exactly what pressing Enter at the end of a story leaves behind,
+   so a published page printed that filler as if the maker had written it.
+   (The DB row for GTIN 10012345678902 is precisely that shape.) Now: empty
+   headings render nothing, empty paragraphs render a preserved blank line, and
+   the renderer never invents copy. Pinned by `tests/story/tiptap-renderer.test.tsx`.
+
+   **Verified by A/B against the live dev server on the affected published page:**
+   pre-fix markup contains 1 occurrence of the filler, post-fix 0 with the empty
+   paragraph emitting `<p><br/></p>`; the fix was then restored and the working
+   tree re-checked. Renderer-only change — `normalizeTipTapContent` and the write
+   path are untouched, so no stored content was rewritten.
 
 **Build note found on the way:** a bare local `npm run build` fails at
 `/auth/confirm` because `lib/env.ts` refuses to bake a localhost Supabase URL into
