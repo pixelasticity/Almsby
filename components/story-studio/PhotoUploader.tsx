@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Button from "@/components/ui/Button";
 import { uploadStoryPhotoAction } from "@/app/(dashboard)/products/[id]/studio/actions";
@@ -86,6 +86,32 @@ export default function PhotoUploader({
   const [isDragOver, setIsDragOver] = useState(false);
   const [pending, setPending] = useState<PendingUpload[]>([]);
   const [failures, setFailures] = useState<UploadFailure[]>([]);
+  /**
+   * The photos the "describe" panel is asking about: a batch that just uploaded,
+   * or the single photo whose "Edit details" was pressed. Empty = panel closed.
+   * Role/caption are NOT asked under every thumbnail — see the panel's comment.
+   */
+  const [detailUrls, setDetailUrls] = useState<string[]>([]);
+  const firstDetailRef = useRef<HTMLSelectElement>(null);
+
+  /**
+   * Derived, never stored: a photo removed from the grid must leave the panel
+   * with it, and a stale URL here must not keep the panel open on its own.
+   */
+  const detailPhotos = photos.filter((photo) => detailUrls.includes(photo.url));
+  const detailsOpen = detailPhotos.length > 0;
+  // A batch with nothing filled in yet is a step you can skip; once the maker
+  // has said something, the same exit is an acknowledgement. One button, and a
+  // label that matches what pressing it means right now.
+  const batchDescribed = detailPhotos.some((photo) =>
+    Boolean(photo.role || photo.caption)
+  );
+
+  // Land keyboard focus in the step that just appeared. Depends on the open
+  // TRANSITION only, so re-renders while typing never steal focus back.
+  useEffect(() => {
+    if (detailsOpen) firstDetailRef.current?.focus();
+  }, [detailsOpen]);
 
   const photosChanged =
     photos.length !== savedPhotos.length ||
@@ -107,6 +133,12 @@ export default function PhotoUploader({
         photo.url === url ? cleanPhoto({ ...photo, ...patch }) : photo
       )
     );
+  }
+
+  /** Remove a photo everywhere it appears: the grid and the describe panel. */
+  function removePhoto(url: string) {
+    onChange((previous) => previous.filter((item) => item.url !== url));
+    setDetailUrls((previous) => previous.filter((item) => item !== url));
   }
 
   /**
@@ -161,6 +193,7 @@ export default function PhotoUploader({
 
     // Sequential on purpose: one decode + one upload at a time keeps memory
     // sane on a phone and avoids a burst of concurrent writes to R2.
+    const added: string[] = [];
     for (let index = 0; index < accepted.length; index += 1) {
       const file = accepted[index];
       const entry = entries[index];
@@ -170,8 +203,10 @@ export default function PhotoUploader({
         body.append("file", upload);
         const result = await uploadStoryPhotoAction(productId, body);
         if (result.ok) {
-          // No role/caption yet — the maker sets those on the tile. The upload
-          // only supplies the URL; what the photo SHOWS is their call.
+          // The upload supplies a URL and nothing else. What the photo SHOWS and
+          // what it says are the maker's call, asked in the describe panel the
+          // moment the batch lands — and skippable, like everything here.
+          added.push(result.url);
           onChange((previous) => [...previous, { url: result.url }]);
         } else {
           setFailures((prev) => [
@@ -196,6 +231,15 @@ export default function PhotoUploader({
       } finally {
         setPending((prev) => prev.filter((item) => item.id !== entry.id));
       }
+    }
+
+    // Open the describe step for what actually uploaded — a photo that failed
+    // has its error listed instead, and nothing is asked about it.
+    if (added.length > 0) {
+      setDetailUrls((previous) => [
+        ...previous,
+        ...added.filter((url) => !previous.includes(url)),
+      ]);
     }
   }
 
@@ -278,6 +322,91 @@ export default function PhotoUploader({
         </ul>
       ) : null}
 
+      {/* The describe step: role and caption asked ONCE, right after a batch
+          uploads (or from a tile's "Edit details" for a photo that is already
+          there). Values write straight into the unsaved draft, so this panel's
+          exit only closes it — the studio's Save is still what persists. */}
+      {detailsOpen ? (
+        <div className={styles.detailsPanel}>
+          <h3 className={styles.detailsTitle}>
+            {tStudio("photosDetailsTitle")}
+          </h3>
+          <p className={styles.detailsHint}>{tStudio("photosDetailsHint")}</p>
+          <ul className={styles.detailsList}>
+            {detailPhotos.map((photo, index) => (
+              <li key={photo.url} className={styles.detailsItem}>
+                <img
+                  src={photo.url}
+                  alt={photoAltText(
+                    photo,
+                    roleLabelFor(photo),
+                    tStudio("photosTileAlt", {
+                      number: photos.indexOf(photo) + 1,
+                    })
+                  )}
+                  className={styles.detailsThumb}
+                />
+                <div className={styles.detailsFields}>
+                  {/* What the photo SHOWS. Optional by design — a photo with no
+                      role renders without a badge rather than a guessed one. */}
+                  <label className={styles.uploadField}>
+                    <span className={styles.uploadFieldLabel}>
+                      {tStudio("photosRoleLabel")}
+                    </span>
+                    <select
+                      ref={index === 0 ? firstDetailRef : null}
+                      className={styles.uploadSelect}
+                      value={photo.role ?? ""}
+                      onChange={(event) =>
+                        updatePhoto(photo.url, {
+                          role: (event.target.value || undefined) as
+                            | PhotoRole
+                            | undefined,
+                        })
+                      }
+                    >
+                      <option value="">{tStudio("photosRolePrompt")}</option>
+                      {PHOTO_ROLES.map((role) => (
+                        <option key={role} value={role}>
+                          {t(`photoRoles.${role}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className={styles.uploadField}>
+                    <span className={styles.uploadFieldLabel}>
+                      {tStudio("photosCaptionLabel")}
+                    </span>
+                    <input
+                      type="text"
+                      className={styles.uploadCaption}
+                      value={photo.caption ?? ""}
+                      maxLength={MAX_PHOTO_CAPTION_LENGTH}
+                      placeholder={tStudio("photosCaptionPlaceholder")}
+                      onChange={(event) =>
+                        updatePhoto(photo.url, { caption: event.target.value })
+                      }
+                    />
+                  </label>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className={styles.detailsActions}>
+            <Button
+              variant={batchDescribed ? "primary" : "secondary"}
+              className={styles.detailsDismiss}
+              onClick={() => setDetailUrls([])}
+            >
+              {batchDescribed
+                ? tStudio("photosDetailsDone")
+                : tStudio("photosDetailsSkip")}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       {photos.length > 0 || pending.length > 0 ? (
         <ul className={styles.uploadGrid}>
           {photos.map((photo, index) => (
@@ -300,11 +429,7 @@ export default function PhotoUploader({
                 <Button
                   variant="ghost"
                   className={styles.uploadRemove}
-                  onClick={() =>
-                    onChange((previous) =>
-                      previous.filter((item) => item.url !== photo.url)
-                    )
-                  }
+                  onClick={() => removePhoto(photo.url)}
                   aria-label={`${tStudio("photosRemove")} ${index + 1}`}
                   title={tStudio("photosRemove")}
                 >
@@ -312,57 +437,30 @@ export default function PhotoUploader({
                 </Button>
               </div>
 
-              {/* What the photo SHOWS. Optional by design — a photo with no role
-                  renders without a badge rather than with a guessed one. */}
-              <label className={styles.uploadField}>
-                <span className={styles.uploadFieldLabel}>
-                  {tStudio("photosRoleLabel")}
-                </span>
-                <select
-                  className={styles.uploadSelect}
-                  value={photo.role ?? ""}
-                  onChange={(event) =>
-                    updatePhoto(photo.url, {
-                      role: (event.target.value || undefined) as
-                        | PhotoRole
-                        | undefined,
-                    })
-                  }
-                >
-                  <option value="">{tStudio("photosRolePrompt")}</option>
-                  {PHOTO_ROLES.map((role) => (
-                    <option key={role} value={role}>
-                      {t(`photoRoles.${role}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className={styles.uploadField}>
-                <span className={styles.uploadFieldLabel}>
-                  {tStudio("photosCaptionLabel")}
-                </span>
-                <input
-                  type="text"
-                  className={styles.uploadCaption}
-                  value={photo.caption ?? ""}
-                  maxLength={MAX_PHOTO_CAPTION_LENGTH}
-                  placeholder={tStudio("photosCaptionPlaceholder")}
-                  onChange={(event) =>
-                    updatePhoto(photo.url, { caption: event.target.value })
-                  }
-                />
-              </label>
-
-              {index > 0 ? (
+              {/* Actions only. Role/caption are asked in the describe panel
+                  above, so a tile stays a thumbnail — not a two-field form
+                  repeated for every photo in the grid. */}
+              <div className={styles.uploadActions}>
                 <Button
                   variant="ghost"
-                  className={styles.uploadCoverButton}
-                  onClick={() => makeCover(photo.url)}
+                  className={styles.uploadEdit}
+                  onClick={() => setDetailUrls([photo.url])}
+                  aria-label={`${tStudio("photosEditDetails")} ${index + 1}`}
+                  title={tStudio("photosEditDetails")}
                 >
-                  {tStudio("photosSetCover")}
+                  {tStudio("photosEditDetails")}
                 </Button>
-              ) : null}
+
+                {index > 0 ? (
+                  <Button
+                    variant="ghost"
+                    className={styles.uploadCoverButton}
+                    onClick={() => makeCover(photo.url)}
+                  >
+                    {tStudio("photosSetCover")}
+                  </Button>
+                ) : null}
+              </div>
             </li>
           ))}
           {pending.map((item) => (

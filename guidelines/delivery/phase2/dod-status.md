@@ -196,6 +196,42 @@ were found; neither is visible by reading the component, which is why both shipp
    tree re-checked. Renderer-only change — `normalizeTipTapContent` and the write
    path are untouched, so no stored content was rewritten.
 
+5. **Photo uploader, two usability reports (both reproduced in the browser).**
+   a. **The caption field rendered with a dropdown arrow.** `story-studio.module.css`
+      declared `.uploadCaption` twice — once inside the `composes: select` group,
+      once with `composes: input`. A class may be composed from both, so the
+      caption text input inherited the select's chevron `background-image` and
+      `cursor: pointer`: a text field that looked like a dropdown.
+      **A/B (Playwright, real stylesheet):** with `.uploadCaption` back in the
+      select group the input computes `background-image: url("data:image/svg+xml,…")`
+      and `cursor: pointer`; with the groups split, `none` / `text`. The role
+      `<select>` keeps its chevron, so the fix is scoped, not a global change.
+   b. **The two fields under every thumbnail were the wrong place to ask.** Role
+      and caption sat under *every* tile — a two-field form repeated for each of
+      up to 12 photos, whether or not the maker was uploading or editing. They are
+      now asked once, in a "Describe your photos" panel that opens under the
+      dropzone when an upload finishes (and again from a tile's "Edit details"),
+      listing the batch's photos together. Tiles are a thumbnail plus two text
+      actions ("Edit details", "Make cover"). Values still write into the same
+      unsaved draft — the panel's exit only closes it, since the studio's Save is
+      what persists — and its single label says which of the two things pressing
+      it means right now: "Skip for now" while nothing has been filled in, "Done"
+      once something has. Judgment call, confirmed with the product owner: a batch
+      step under the dropzone, not a modal per photo.
+      **Verified in Chrome (Playwright, 25 assertions, against a temporary
+      harness route since the studio needs a session; harness deleted after):**
+      no form control exists on the page until the panel opens; opening from tile 1
+      prefills that photo's role/caption and moves focus to the first field; the
+      blank photo offers "Skip for now" and the label flips to "Done" on typing;
+      removing the photo the panel is showing takes it out of the panel too; no
+      horizontal overflow at 390px (measured, documented). Screenshots taken of
+      the tiles, the panel (blank and described) and the mobile width.
+      **Not executed:** the panel opening *after a real upload* — that path needs
+      an authenticated session and an R2 write, so it was read closely, not run.
+      It is the same owed manual studio walkthrough listed under PENDING.
+      New copy exists in both locales (`lint:i18n`: 303 keys in sync); the Spanish
+      is a first draft and wants a human pass like the rest of the studio chrome.
+
 **Build note found on the way:** a bare local `npm run build` fails at
 `/auth/confirm` because `lib/env.ts` refuses to bake a localhost Supabase URL into
 a production build unless `CI` is set. That guard is correct and left alone —
@@ -205,8 +241,8 @@ like a broken app rather than a deliberate guard.
 
 **Follow-ups, explicitly not blockers:** orphaned R2 objects when a maker uploads
 then abandons or removes a photo (no delete path yet — an R2 lifecycle rule is the
-fix); `next/image` optimization for R2-hosted images (2 `no-img-element` lint
-warnings today); ordering is append-only apart from "Make cover" (no
+fix); `next/image` optimization for R2-hosted images (3 `no-img-element` lint
+warnings today, one of them the describe panel's thumbnail); ordering is append-only apart from "Make cover" (no
 drag-to-reorder yet); the phone preview still omits the passport block that the
 public page renders below the body (parity gap, deliberately left out of this
 change); and JSON-LD could now carry `image` (Schema.org `Product.image`, built

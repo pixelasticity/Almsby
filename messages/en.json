@@ -269,6 +269,11 @@
     "photosCaptionPlaceholder": "Add a caption (optional)",
     "photosCoverBadge": "Cover",
     "photosSetCover": "Make cover",
+    "photosDetailsTitle": "Describe your photos",
+    "photosDetailsHint": "Optional. The role and caption appear with each photo on your story page, and they save with the story.",
+    "photosDetailsDone": "Done",
+    "photosDetailsSkip": "Skip for now",
+    "photosEditDetails": "Edit details",
     "previewDraftNotice": "Draft — shoppers see “Coming soon” until you publish."
   },
   "passport": {
