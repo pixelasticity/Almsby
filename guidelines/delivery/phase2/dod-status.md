@@ -232,6 +232,60 @@ were found; neither is visible by reading the component, which is why both shipp
       New copy exists in both locales (`lint:i18n`: 303 keys in sync); the Spanish
       is a first draft and wants a human pass like the rest of the studio chrome.
 
+6. **The describe step is a modal now — the first modal in this codebase**
+   (`components/ui/Modal.tsx` + `modal.module.css`, built after the owner asked
+   for the two fields to live in a modal rather than inline). Built on the native
+   `<dialog>` element opened with `showModal()`, so the browser owns focus
+   trapping, Escape, background inertness, top-layer rendering (this project has
+   no z-index scale) and returning focus to the trigger — the same trade as
+   keeping native `<select>` semantics and only restyling it. The component owns
+   only the React/element sync, the body scroll lock, and one real `<button>` for
+   backdrop dismissal (a click handler on the dialog itself failed
+   `jsx-a11y/click-events-have-key-events` — the lint was right, that click had no
+   keyboard path).
+
+   **Two defects the browser check caught, both fixed:**
+   a. A **closed** dialog painted a full-viewport scrim over the studio and
+      swallowed every click on it. `display: flex` on the dialog is an author
+      declaration, and an author declaration beats the UA sheet's
+      `dialog:not([open]) { display: none }` regardless of specificity — so the
+      overlay was live while the modal was shut. Caught by the Playwright run
+      (the very first "Edit details" click timed out with "scrim intercepts
+      pointer events"), fixed by restating `.dialog:not([open]) { display: none }`.
+      Nothing about this is visible to `tsc`, lint, or review.
+   b. The scrim reused the ✕'s "Close" label, so two controls announced the same
+      name. It is now `aria-hidden` and out of the tab order: Escape and the ✕
+      are the keyboard routes.
+      **Verified in Chrome (Playwright, 34 assertions against a temporary harness
+      route, deleted after):** closed dialog present but painting nothing; opening
+      locks body scroll, focuses the first field, prefills role + caption and
+      exposes the dialog's accessible name; the frame caps at 544px on desktop and
+      366px at a 390px viewport with zero horizontal overflow; the scroll area
+      excludes the header (measured with the list padded by cloned items — a real
+      multi-photo batch needs a session, so the CSS contract is what got
+      measured, not a fabricated batch); the background is inert (a programmatic
+      focus on it is refused) and Tab off the last control can only reach browser
+      chrome; a card click keeps it open; scrim, ✕ and Escape all close it and
+      return focus to the "Edit details" trigger; scrolling is unlocked on close.
+      Screenshots taken at both widths.
+      **Not executed:** the modal opening *after a real multi-file upload* — the
+      same owed manual studio walkthrough as before.
+
+**Flake found on the way, named at last.** `tests/gs1/legacy-barcode.test.ts >
+rasterized EAN-13 decodes back to the derived value via zxing` fails
+intermittently with `Error: Test timed out in 5000ms.` (captured in a full-suite
+run, 2026-09-29). Evidence: in isolation it takes 253–317ms (three runs); the
+file's 12 tests total ~1.7s; it has now been seen to fail in 2 of ~11 full-suite
+runs today, and always in the slow runs (suite test-time 27s vs 12s clean). Its
+sibling decode suite documents this exact hazard — `barcode-decode.test.ts`
+passes `}, 15_000)` with the comment that the 5s default "is too tight under
+parallel workers" — while this one still runs on the 5s default.
+**Not changed on purpose:** this file is the barcode-correctness gate
+(AGENTS rule 2, HIGH-RISK — propose, don't apply). Proposed fix awaiting a
+decision: give this `it` the same 15s budget and the same reasoning comment; the
+decode assertion itself is untouched. The alternative (fewer parallel vitest
+workers) trades suite time everywhere.
+
 **Build note found on the way:** a bare local `npm run build` fails at
 `/auth/confirm` because `lib/env.ts` refuses to bake a localhost Supabase URL into
 a production build unless `CI` is set. That guard is correct and left alone —

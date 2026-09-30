@@ -866,27 +866,15 @@
   color: var(--primary-700);
 }
 
-/* ── Describe-your-photos panel (the upload flow's second step) ─────────────
-   Role/caption are asked ONCE per uploaded batch, here, instead of sitting
-   under every thumbnail forever. Values write straight into the unsaved draft
+/* ── Describe-your-photos content (the upload flow's second step) ───────────
+   The dialog shell is components/ui/Modal.tsx; everything here is the photo
+   list INSIDE it. Role/caption are asked ONCE per uploaded batch, instead of
+   sitting under every thumbnail. Values write straight into the unsaved draft
    via updatePhoto — the studio's Save is still what persists them, which is
-   why the panel's buttons only dismiss it. */
-.detailsPanel {
-  margin: var(--space-7) 0 0;
-  padding: var(--space-6);
-  border: 1px solid var(--primary-300);
-  border-radius: var(--radius-lg);
-  background: var(--primary-100);
-}
-
-.detailsTitle {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: 700;
-}
+   why every way out of the modal just closes it. */
 
 .detailsHint {
-  margin: var(--space-2) 0 0;
+  margin: 0;
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: var(--neutral-600);

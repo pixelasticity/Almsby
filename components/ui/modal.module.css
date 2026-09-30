@@ -1,0 +1,114 @@
+/* Shared modal shell — consumed by components/ui/Modal.tsx.
+   Native <dialog> is used for its semantics (focus trap, Escape, inert
+   background, top layer); this file only gives it the app's surface and a
+   scroll-safe frame. Structural rules, never per-consumer decoration: content
+   layout belongs to the calling component's own module.
+
+   The dialog fills the viewport and is invisible; the scrim button paints the
+   dim and the frame reads as "the modal". That split is deliberate — an
+   element cannot be both the backdrop and a centred card — and it means the
+   backdrop is a real button rather than a click handler on a non-interactive
+   element (see the comment in Modal.tsx). */
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-5);
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* A closed <dialog> must stay gone. The UA sheet expresses this as
+   `dialog:not([open]) { display: none }`, but an AUTHOR `display` declaration
+   beats the UA sheet regardless of specificity — so the `display: flex` above
+   silently made a closed dialog paint a full-viewport scrim over the page and
+   eat every click on it. Restating the closed state is the fix, not a nicety. */
+.dialog:not([open]) {
+  display: none;
+}
+
+/* The scrim button paints the dim, so ::backdrop stays out of the way (a
+   native backdrop swallows no clicks of its own). */
+.dialog::backdrop {
+  background: transparent;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--neutral-900) 45%, transparent);
+  backdrop-filter: blur(4px);
+  cursor: default;
+}
+
+.frame {
+  /* Sits above the scrim; scrolls internally so the header stays put, and caps
+     at the viewport minus the dialog's own gutter so a 390px phone gets an
+     edge, not an edge-to-edge sheet. */
+  position: relative;
+  display: flex;
+  /* Grow: 0 — the width below is the cap, not a starting point. Shrink: 1 so a
+     tall payload is limited by max-height and scrolls inside. */
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  width: min(34rem, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--shadow-popover);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-6) var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+}
+
+.close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  padding: 0;
+  font-size: var(--text-lg);
+  line-height: 1;
+  border-radius: var(--radius-full);
+  color: var(--neutral-700);
+}
+
+.close:hover:not(:disabled) {
+  color: var(--neutral-900);
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--space-6) var(--space-6);
+}

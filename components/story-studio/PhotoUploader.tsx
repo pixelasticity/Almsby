@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 import { uploadStoryPhotoAction } from "@/app/(dashboard)/products/[id]/studio/actions";
 import {
   compressPhotoIfNeeded,
@@ -106,12 +107,6 @@ export default function PhotoUploader({
   const batchDescribed = detailPhotos.some((photo) =>
     Boolean(photo.role || photo.caption)
   );
-
-  // Land keyboard focus in the step that just appeared. Depends on the open
-  // TRANSITION only, so re-renders while typing never steal focus back.
-  useEffect(() => {
-    if (detailsOpen) firstDetailRef.current?.focus();
-  }, [detailsOpen]);
 
   const photosChanged =
     photos.length !== savedPhotos.length ||
@@ -322,90 +317,92 @@ export default function PhotoUploader({
         </ul>
       ) : null}
 
-      {/* The describe step: role and caption asked ONCE, right after a batch
-          uploads (or from a tile's "Edit details" for a photo that is already
-          there). Values write straight into the unsaved draft, so this panel's
-          exit only closes it — the studio's Save is still what persists. */}
-      {detailsOpen ? (
-        <div className={styles.detailsPanel}>
-          <h3 className={styles.detailsTitle}>
-            {tStudio("photosDetailsTitle")}
-          </h3>
-          <p className={styles.detailsHint}>{tStudio("photosDetailsHint")}</p>
-          <ul className={styles.detailsList}>
-            {detailPhotos.map((photo, index) => (
-              <li key={photo.url} className={styles.detailsItem}>
-                <img
-                  src={photo.url}
-                  alt={photoAltText(
-                    photo,
-                    roleLabelFor(photo),
-                    tStudio("photosTileAlt", {
-                      number: photos.indexOf(photo) + 1,
-                    })
-                  )}
-                  className={styles.detailsThumb}
-                />
-                <div className={styles.detailsFields}>
-                  {/* What the photo SHOWS. Optional by design — a photo with no
-                      role renders without a badge rather than a guessed one. */}
-                  <label className={styles.uploadField}>
-                    <span className={styles.uploadFieldLabel}>
-                      {tStudio("photosRoleLabel")}
-                    </span>
-                    <select
-                      ref={index === 0 ? firstDetailRef : null}
-                      className={styles.uploadSelect}
-                      value={photo.role ?? ""}
-                      onChange={(event) =>
-                        updatePhoto(photo.url, {
-                          role: (event.target.value || undefined) as
-                            | PhotoRole
-                            | undefined,
-                        })
-                      }
-                    >
-                      <option value="">{tStudio("photosRolePrompt")}</option>
-                      {PHOTO_ROLES.map((role) => (
-                        <option key={role} value={role}>
-                          {t(`photoRoles.${role}`)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+      {/* The describe step: role and caption asked ONCE, in a modal, right after
+          a batch uploads (or from a tile's "Edit details" for a photo that is
+          already there). Values write straight into the unsaved draft, so every
+          way out of the modal — ✕, Escape, backdrop, the button — means the same
+          thing: close. The studio's Save is still what persists. */}
+      <Modal
+        open={detailsOpen}
+        onClose={() => setDetailUrls([])}
+        title={tStudio("photosDetailsTitle")}
+        closeLabel={tStudio("photosDetailsClose")}
+        initialFocusRef={firstDetailRef}
+      >
+        <p className={styles.detailsHint}>{tStudio("photosDetailsHint")}</p>
+        <ul className={styles.detailsList}>
+          {detailPhotos.map((photo, index) => (
+            <li key={photo.url} className={styles.detailsItem}>
+              <img
+                src={photo.url}
+                alt={photoAltText(
+                  photo,
+                  roleLabelFor(photo),
+                  tStudio("photosTileAlt", {
+                    number: photos.indexOf(photo) + 1,
+                  })
+                )}
+                className={styles.detailsThumb}
+              />
+              <div className={styles.detailsFields}>
+                {/* What the photo SHOWS. Optional by design — a photo with no
+                    role renders without a badge rather than a guessed one. */}
+                <label className={styles.uploadField}>
+                  <span className={styles.uploadFieldLabel}>
+                    {tStudio("photosRoleLabel")}
+                  </span>
+                  <select
+                    ref={index === 0 ? firstDetailRef : null}
+                    className={styles.uploadSelect}
+                    value={photo.role ?? ""}
+                    onChange={(event) =>
+                      updatePhoto(photo.url, {
+                        role: (event.target.value || undefined) as
+                          | PhotoRole
+                          | undefined,
+                      })
+                    }
+                  >
+                    <option value="">{tStudio("photosRolePrompt")}</option>
+                    {PHOTO_ROLES.map((role) => (
+                      <option key={role} value={role}>
+                        {t(`photoRoles.${role}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-                  <label className={styles.uploadField}>
-                    <span className={styles.uploadFieldLabel}>
-                      {tStudio("photosCaptionLabel")}
-                    </span>
-                    <input
-                      type="text"
-                      className={styles.uploadCaption}
-                      value={photo.caption ?? ""}
-                      maxLength={MAX_PHOTO_CAPTION_LENGTH}
-                      placeholder={tStudio("photosCaptionPlaceholder")}
-                      onChange={(event) =>
-                        updatePhoto(photo.url, { caption: event.target.value })
-                      }
-                    />
-                  </label>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className={styles.detailsActions}>
-            <Button
-              variant={batchDescribed ? "primary" : "secondary"}
-              className={styles.detailsDismiss}
-              onClick={() => setDetailUrls([])}
-            >
-              {batchDescribed
-                ? tStudio("photosDetailsDone")
-                : tStudio("photosDetailsSkip")}
-            </Button>
-          </div>
+                <label className={styles.uploadField}>
+                  <span className={styles.uploadFieldLabel}>
+                    {tStudio("photosCaptionLabel")}
+                  </span>
+                  <input
+                    type="text"
+                    className={styles.uploadCaption}
+                    value={photo.caption ?? ""}
+                    maxLength={MAX_PHOTO_CAPTION_LENGTH}
+                    placeholder={tStudio("photosCaptionPlaceholder")}
+                    onChange={(event) =>
+                      updatePhoto(photo.url, { caption: event.target.value })
+                    }
+                  />
+                </label>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className={styles.detailsActions}>
+          <Button
+            variant={batchDescribed ? "primary" : "secondary"}
+            className={styles.detailsDismiss}
+            onClick={() => setDetailUrls([])}
+          >
+            {batchDescribed
+              ? tStudio("photosDetailsDone")
+              : tStudio("photosDetailsSkip")}
+          </Button>
         </div>
-      ) : null}
+      </Modal>
 
       {photos.length > 0 || pending.length > 0 ? (
         <ul className={styles.uploadGrid}>

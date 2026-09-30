@@ -273,6 +273,7 @@
     "photosDetailsHint": "Opcional. El tipo de foto y la descripción aparecen con cada foto en la página de tu historia, y se guardan al guardar la historia.",
     "photosDetailsDone": "Listo",
     "photosDetailsSkip": "Saltar por ahora",
+    "photosDetailsClose": "Cerrar",
     "photosEditDetails": "Editar detalles",
     "previewDraftNotice": "Borrador — los clientes ven «Próximamente» hasta que publiques."
   },

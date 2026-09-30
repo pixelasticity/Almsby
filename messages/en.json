@@ -273,6 +273,7 @@
     "photosDetailsHint": "Optional. The role and caption appear with each photo on your story page, and they save with the story.",
     "photosDetailsDone": "Done",
     "photosDetailsSkip": "Skip for now",
+    "photosDetailsClose": "Close",
     "photosEditDetails": "Edit details",
     "previewDraftNotice": "Draft — shoppers see “Coming soon” until you publish."
   },
