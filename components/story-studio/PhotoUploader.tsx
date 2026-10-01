@@ -23,6 +23,19 @@ import {
 import styles from "./story-studio.module.css";
 
 /**
+ * The upload for ONE photo: the production server action. A prop seam on
+ * purpose, not indirection for its own sake: the studio cannot reach this
+ * component without a session, so a real browser check of the upload flow —
+ * the discipline this codebase demands for upload behavior — needs injectable
+ * timing and failure. The default IS the production action; nothing outside a
+ * throwaway harness passes anything else.
+ */
+export type UploadStoryPhoto = (
+  productId: string,
+  formData: FormData
+) => Promise<{ ok: true; url: string } | { ok: false; error: string }>;
+
+/**
  * Drag-and-drop photo uploader for the story page.
  *
  * UPLOAD-ON-SELECT, PERSIST-ON-SAVE (deliberate): each photo is compressed in
@@ -66,6 +79,11 @@ type PhotoUploaderProps = {
    * passes its setState directly.
    */
   onChange: (updater: (previous: StoryPhoto[]) => StoryPhoto[]) => void;
+  /**
+   * Test seam (see UploadStoryPhoto). StoryStudio never passes this — it
+   * defaults to the production server action.
+   */
+  uploadAction?: UploadStoryPhoto;
 };
 
 type PendingUpload = { id: number; name: string };
@@ -76,6 +94,7 @@ export default function PhotoUploader({
   photos,
   savedPhotos,
   onChange,
+  uploadAction = uploadStoryPhotoAction,
 }: PhotoUploaderProps) {
   const tStudio = useTranslations("storyStudio");
   // Role labels are PUBLIC story copy (they appear on the story page), so they
@@ -88,11 +107,19 @@ export default function PhotoUploader({
   const [pending, setPending] = useState<PendingUpload[]>([]);
   const [failures, setFailures] = useState<UploadFailure[]>([]);
   /**
-   * The photos the "describe" panel is asking about: a batch that just uploaded,
-   * or the single photo whose "Edit details" was pressed. Empty = panel closed.
-   * Role/caption are NOT asked under every thumbnail — see the panel's comment.
+   * The photos the describe modal is asking about: a batch landing right now
+   * (it opens on the FIRST upload, while the rest are still in flight), or the
+   * single photo whose "Edit details" was pressed. Empty = modal closed.
+   * Role/caption are NOT asked under every thumbnail — see the modal's comment.
    */
   const [detailUrls, setDetailUrls] = useState<string[]>([]);
+  /**
+   * Whether the maker is mid-describe. An Escape mid-batch must not re-open
+   * the modal for every photo still uploading — the rest land quietly in the
+   * grid. True when the modal opens (first landing or "Edit details"), false
+   * on any close. The next batch sets it true again on its first success.
+   */
+  const describeIntent = useRef(false);
   const firstDetailRef = useRef<HTMLSelectElement>(null);
 
   /**
@@ -148,6 +175,16 @@ export default function PhotoUploader({
     });
   }
 
+  /**
+   * Every way out of the describe modal means the same thing: close. Any photo
+   * still uploading afterwards lands quietly in the grid (describeIntent drops,
+   * so a late success must not re-open the modal just dismissed).
+   */
+  function closeDetails() {
+    describeIntent.current = false;
+    setDetailUrls([]);
+  }
+
   async function handleFiles(list: FileList | null) {
     const selected = Array.from(list ?? []);
     if (selected.length === 0) return;
@@ -188,7 +225,10 @@ export default function PhotoUploader({
 
     // Sequential on purpose: one decode + one upload at a time keeps memory
     // sane on a phone and avoids a burst of concurrent writes to R2.
-    const added: string[] = [];
+    // Whether THIS batch has opened its modal yet. Distinct from describeIntent:
+    // a dismissal mid-batch must not re-open for the next landing, but must not
+    // steal the next batch's first-landing either.
+    let batchPrompted = false;
     for (let index = 0; index < accepted.length; index += 1) {
       const file = accepted[index];
       const entry = entries[index];
@@ -196,12 +236,27 @@ export default function PhotoUploader({
         const { file: upload } = await compressPhotoIfNeeded(file);
         const body = new FormData();
         body.append("file", upload);
-        const result = await uploadStoryPhotoAction(productId, body);
+        const result = await uploadAction(productId, body);
         if (result.ok) {
           // The upload supplies a URL and nothing else. What the photo SHOWS and
-          // what it says are the maker's call, asked in the describe panel the
-          // moment the batch lands — and skippable, like everything here.
-          added.push(result.url);
+          // what it says are the maker's call — so the first landing of THIS
+          // batch opens the modal, while the rest keep uploading behind it and
+          // append into the list (the maker describes early photos while late
+          // ones arrive). A dismissal must not re-open for the rest of the
+          // batch — they land quietly in the grid. A photo that failed has its
+          // error listed instead, and nothing is asked about it — same as
+          // before. describeIntent stays true while an "Edit details" modal is
+          // open, so a batch landing into it joins the list rather than
+          // needing its own open. Skippable, like everything here.
+          if (!batchPrompted) describeIntent.current = true;
+          batchPrompted = true;
+          if (describeIntent.current) {
+            setDetailUrls((previous) =>
+              previous.includes(result.url)
+                ? previous
+                : [...previous, result.url]
+            );
+          }
           onChange((previous) => [...previous, { url: result.url }]);
         } else {
           setFailures((prev) => [
@@ -228,14 +283,9 @@ export default function PhotoUploader({
       }
     }
 
-    // Open the describe step for what actually uploaded — a photo that failed
-    // has its error listed instead, and nothing is asked about it.
-    if (added.length > 0) {
-      setDetailUrls((previous) => [
-        ...previous,
-        ...added.filter((url) => !previous.includes(url)),
-      ]);
-    }
+    // Nothing to do here: the modal opened (or not) per landing above. No
+    // end-of-batch setDetailUrls — opening only at the end was the old
+    // behavior this replaced.
   }
 
   return (
@@ -317,14 +367,16 @@ export default function PhotoUploader({
         </ul>
       ) : null}
 
-      {/* The describe step: role and caption asked ONCE, in a modal, right after
-          a batch uploads (or from a tile's "Edit details" for a photo that is
-          already there). Values write straight into the unsaved draft, so every
-          way out of the modal — ✕, Escape, backdrop, the button — means the same
-          thing: close. The studio's Save is still what persists. */}
+      {/* The describe step: role and caption asked ONCE, in a modal, from the
+          moment the FIRST photo of a batch lands (the rest keep uploading
+          behind it and append into the list — or from a tile's "Edit details"
+          for a photo that is already there). Values write straight into the
+          unsaved draft, so every way out of the modal — ✕, Escape, backdrop,
+          the button — means the same thing: close. The studio's Save is
+          still what persists. */}
       <Modal
         open={detailsOpen}
-        onClose={() => setDetailUrls([])}
+        onClose={closeDetails}
         title={tStudio("photosDetailsTitle")}
         closeLabel={tStudio("photosDetailsClose")}
         initialFocusRef={firstDetailRef}
@@ -395,7 +447,7 @@ export default function PhotoUploader({
           <Button
             variant={batchDescribed ? "primary" : "secondary"}
             className={styles.detailsDismiss}
-            onClick={() => setDetailUrls([])}
+            onClick={closeDetails}
           >
             {batchDescribed
               ? tStudio("photosDetailsDone")
@@ -453,7 +505,12 @@ export default function PhotoUploader({
                   <Button
                     variant="ghost"
                     className={styles.uploadEdit}
-                    onClick={() => setDetailUrls([photo.url])}
+                    onClick={() => {
+                      // A batch landing while this modal is open joins it; a
+                      // dismissal afterwards still covers the whole list.
+                      describeIntent.current = true;
+                      setDetailUrls([photo.url]);
+                    }}
                     aria-label={`${tStudio("photosEditDetails")} ${index + 1}`}
                     title={tStudio("photosEditDetails")}
                   >

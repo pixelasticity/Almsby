@@ -123,7 +123,11 @@ optional caption (≤160 chars).
 The uploader grid used to pin a static "Cover" pill on the first tile. It now
 shows the photo's role label from the same `story.photoRoles.*` copy the public
 gallery renders — chosen in the describe modal's dropdown — and no badge at all
-when no role is chosen, exactly like the public page. Cover stays positional
+when no role is chosen, exactly like the public page. The describe modal itself
+opens on a batch's FIRST landing (not after the last one): the maker describes
+early photos while late ones keep uploading behind the modal and append into
+its list. Dismissing mid-batch is respected — the rest land quietly in the grid
+— and the next batch still opens on its own first landing. Cover stays positional
 (the first photo leads; "Make cover" reorders), shown by the hero treatment in
 the preview and on the public page. The grid deliberately carries no second
 "this one leads" marker, so the badge has one meaning: what the photo shows.
