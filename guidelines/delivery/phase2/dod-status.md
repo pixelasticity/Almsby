@@ -119,6 +119,15 @@ optional caption (≤160 chars).
   render those rows correctly (it would put an object into `<img src>`), though it
   will not crash. Nothing is in production yet.
 
+#### Studio badge now shows the role, not "Cover"
+The uploader grid used to pin a static "Cover" pill on the first tile. It now
+shows the photo's role label from the same `story.photoRoles.*` copy the public
+gallery renders — chosen in the describe modal's dropdown — and no badge at all
+when no role is chosen, exactly like the public page. Cover stays positional
+(the first photo leads; "Make cover" reorders), shown by the hero treatment in
+the preview and on the public page. The grid deliberately carries no second
+"this one leads" marker, so the badge has one meaning: what the photo shows.
+
 #### Preview fix — draft state is a notice, not a replacement
 The studio's phone preview replaced its ENTIRE content with the coming-soon block
 whenever the story was unpublished — which is every story, the whole time it is

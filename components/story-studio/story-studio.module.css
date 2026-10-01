@@ -827,7 +827,11 @@
   font-size: var(--text-sm);
 }
 
-.uploadCoverBadge {
+/* The role pill on a thumbnail — the same label the shopper's gallery shows,
+   which is why it is not a "Cover" tag: cover is position, not a label on the
+   image. Neutral-on-translucent-card rather than the public page's
+   --primary-600, because this reads over an arbitrary photo, not a page. */
+.uploadRoleBadge {
   position: absolute;
   top: var(--space-2);
   left: var(--space-2);

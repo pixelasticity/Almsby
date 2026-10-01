@@ -406,60 +406,73 @@ export default function PhotoUploader({
 
       {photos.length > 0 || pending.length > 0 ? (
         <ul className={styles.uploadGrid}>
-          {photos.map((photo, index) => (
-            <li key={photo.url} className={styles.uploadCard}>
-              <div className={styles.uploadTile}>
-                <img
-                  src={photo.url}
-                  alt={photoAltText(
-                    photo,
-                    roleLabelFor(photo),
-                    tStudio("photosTileAlt", { number: index + 1 })
-                  )}
-                  className={styles.uploadTileImg}
-                />
-                {index === 0 ? (
-                  <span className={styles.uploadCoverBadge}>
-                    {tStudio("photosCoverBadge")}
-                  </span>
-                ) : null}
-                <Button
-                  variant="ghost"
-                  className={styles.uploadRemove}
-                  onClick={() => removePhoto(photo.url)}
-                  aria-label={`${tStudio("photosRemove")} ${index + 1}`}
-                  title={tStudio("photosRemove")}
-                >
-                  ×
-                </Button>
-              </div>
+          {photos.map((photo, index) => {
+            // One label per photo, used by both the alt text and the badge —
+            // and it comes from the same `story.photoRoles.*` copy the public
+            // gallery renders, so the maker sees what the shopper will see.
+            const roleLabel = roleLabelFor(photo);
+            return (
+              <li key={photo.url} className={styles.uploadCard}>
+                <div className={styles.uploadTile}>
+                  <img
+                    src={photo.url}
+                    alt={photoAltText(
+                      photo,
+                      roleLabel,
+                      tStudio("photosTileAlt", { number: index + 1 })
+                    )}
+                    className={styles.uploadTileImg}
+                  />
+                  {/* What the photo SHOWS, straight from the role dropdown. A
+                      photo with no role shows NO badge rather than a guessed
+                      one — exactly how PhotoGallery renders the public page.
 
-              {/* Actions only. Role/caption are asked in the describe panel
-                  above, so a tile stays a thumbnail — not a two-field form
-                  repeated for every photo in the grid. */}
-              <div className={styles.uploadActions}>
-                <Button
-                  variant="ghost"
-                  className={styles.uploadEdit}
-                  onClick={() => setDetailUrls([photo.url])}
-                  aria-label={`${tStudio("photosEditDetails")} ${index + 1}`}
-                  title={tStudio("photosEditDetails")}
-                >
-                  {tStudio("photosEditDetails")}
-                </Button>
-
-                {index > 0 ? (
+                      This replaced a static "Cover" pill: cover is POSITION
+                      (the first photo leads the story), and it is shown by the
+                      hero treatment in the preview and on the public page. The
+                      uploader grid deliberately carries no second "this one
+                      leads" marker, so the badge has one meaning, not two. */}
+                  {roleLabel ? (
+                    <span className={styles.uploadRoleBadge}>{roleLabel}</span>
+                  ) : null}
                   <Button
                     variant="ghost"
-                    className={styles.uploadCoverButton}
-                    onClick={() => makeCover(photo.url)}
+                    className={styles.uploadRemove}
+                    onClick={() => removePhoto(photo.url)}
+                    aria-label={`${tStudio("photosRemove")} ${index + 1}`}
+                    title={tStudio("photosRemove")}
                   >
-                    {tStudio("photosSetCover")}
+                    ×
                   </Button>
-                ) : null}
-              </div>
-            </li>
-          ))}
+                </div>
+
+                {/* Actions only. Role/caption are asked in the describe modal
+                    above, so a tile stays a thumbnail — not a two-field form
+                    repeated for every photo in the grid. */}
+                <div className={styles.uploadActions}>
+                  <Button
+                    variant="ghost"
+                    className={styles.uploadEdit}
+                    onClick={() => setDetailUrls([photo.url])}
+                    aria-label={`${tStudio("photosEditDetails")} ${index + 1}`}
+                    title={tStudio("photosEditDetails")}
+                  >
+                    {tStudio("photosEditDetails")}
+                  </Button>
+
+                  {index > 0 ? (
+                    <Button
+                      variant="ghost"
+                      className={styles.uploadCoverButton}
+                      onClick={() => makeCover(photo.url)}
+                    >
+                      {tStudio("photosSetCover")}
+                    </Button>
+                  ) : null}
+                </div>
+              </li>
+            );
+          })}
           {pending.map((item) => (
             <li key={item.id} className={styles.uploadCard}>
               <div className={`${styles.uploadTile} ${styles.uploadTilePending}`}>
