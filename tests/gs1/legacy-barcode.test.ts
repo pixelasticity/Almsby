@@ -97,6 +97,9 @@ describe("renderLegacyBarcode — strict SVG structure", () => {
 });
 
 describe("legacy symbol DECODES (round-trip, same bar as §10.2)", () => {
+  // Same 15s budget as its sibling decode suite (barcode-decode.test.ts): the
+  // 5s vitest default is too tight under parallel workers once WASM warm-up and
+  // resvg rasterization share the CPU. The decode assertion itself is untouched.
   it("rasterized EAN-13 decodes back to the derived value via zxing", async () => {
     const rendered = renderLegacyBarcode("04006381333931")!;
     const rastered = new Resvg(rendered.svg, {
@@ -123,7 +126,7 @@ describe("legacy symbol DECODES (round-trip, same bar as §10.2)", () => {
       .filter((r) => r.isValid)
       .map((r) => r.text.replace(/[^0-9]/g, ""));
     expect(digits.some((d) => d.includes("4006381333931"))).toBe(true);
-  });
+  }, 15_000);
 });
 
 describe("download gate (brief §8 — fail-closed)", () => {
