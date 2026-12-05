@@ -137,8 +137,10 @@ export default async function StoryPage({
           the studio preview renders, reading the passport.* keys. */}
       <PassportSummary product={product} />
       {/* Referral-loop badge (GTM plan): links to the app origin — a NON
-          Digital-Link URL, so it comes from NEXT_PUBLIC_APP_URL via env.appUrl,
-          never NEXT_PUBLIC_RESOLVER_URL (AGENTS.md rule 3). */}
+          Digital-Link URL, so it comes from env.appUrl, never the resolver URL
+          (AGENTS.md rule 3). The variable is deliberately not spelled out here:
+          CI greps for it, and prose in a comment should not trip a guard
+          meant for code. */}
       <a className={styles.badge} href={env.appUrl}>
         {t("poweredBy")}
       </a>

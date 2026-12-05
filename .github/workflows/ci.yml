@@ -62,12 +62,25 @@ jobs:
           DIRECT_URL="postgresql://ci:ci@localhost:5432/ci" \
           npx prisma validate
 
-      - name: Resolver discipline (NEXT_PUBLIC_RESOLVER_URL allowed only in lib/env.ts, lib/gs1, tests)
+      # AGENTS.md rule 3: NEXT_PUBLIC_RESOLVER_URL constructs GS1 Digital Link
+      # URIs and nothing else. One exception was explicitly approved on
+      # 2026-09-24 and recorded in guidelines/delivery/phase2/dod-status.md
+      # (lines 327-355): lib/story/url.ts anchors the public story page's
+      # canonical URL to the resolver HOST, because that domain is permanent by
+      # design while NEXT_PUBLIC_APP_URL may move. It is not a Digital Link URI,
+      # and the file says so where it is used.
+      #
+      # The allowlist is the encoding of that decision. Adding a file here is
+      # how a future exception gets recorded — for the same reason story/url.ts
+      # was previously "approved" in prose and then still failed the build:
+      # a decision nobody wrote down in the guard is a decision the guard cannot
+      # honour.
+      - name: Resolver discipline (NEXT_PUBLIC_RESOLVER_URL allowed only in lib/env.ts, lib/gs1, lib/story/url.ts, tests)
         run: |
           FILES=$(grep -rln "NEXT_PUBLIC_RESOLVER_URL" --include="*.ts" --include="*.tsx" . || true)
-          ALLOWED=$(printf '%s\n' "$FILES" | grep -vE '^(\./)?(lib/env\.ts|lib/gs1/|tests/)' || true)
+          ALLOWED=$(printf '%s\n' "$FILES" | grep -vE '^(\./)?(lib/env\.ts|lib/gs1/|lib/story/url\.ts|tests/)' || true)
           if [ -n "$ALLOWED" ]; then
-            echo "Resolver URL referenced outside allowed files (lib/env.ts, lib/gs1/, tests/):" >&2
+            echo "Resolver URL referenced outside allowed files (lib/env.ts, lib/gs1/, lib/story/url.ts, tests/):" >&2
             echo "$ALLOWED" >&2
             exit 1
           fi
