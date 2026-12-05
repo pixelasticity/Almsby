@@ -294,10 +294,10 @@ sibling decode suite documents this exact hazard — `barcode-decode.test.ts`
 passes `}, 15_000)` with the comment that the 5s default "is too tight under
 parallel workers" — while this one still runs on the 5s default.
 **Not changed on purpose:** this file is the barcode-correctness gate
-(AGENTS rule 2, HIGH-RISK — propose, don't apply). Proposed fix awaiting a
-decision: give this `it` the same 15s budget and the same reasoning comment; the
-decode assertion itself is untouched. The alternative (fewer parallel vitest
-workers) trades suite time everywhere.
+(AGENTS rule 2, HIGH-RISK — propose, done as proposed: the `it` now carries the same
+`15_000` timeout and the same reasoning comment as its sibling decode suite
+(`barcode-decode.test.ts`). The decode assertion itself is untouched. The
+alternative (fewer parallel vitest workers) was not taken.
 
 **Build note found on the way:** a bare local `npm run build` fails at
 `/auth/confirm` because `lib/env.ts` refuses to bake a localhost Supabase URL into
