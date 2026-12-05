@@ -142,6 +142,17 @@
   transition: opacity 0.2s;
 }
 .formButton:hover { opacity: 0.9; }
+
+/* Honeypot: in the DOM and fillable, but off-screen for people. Not
+   display:none — some bots skip fields that are explicitly hidden. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .formHelper { font-size: 12px; color: var(--neutral-600); flex-basis: 100%; }
 .formError { font-size: 12px; color: var(--danger-600); font-weight: 600; margin: 0; flex-basis: 100%; }
 .formSuccess {

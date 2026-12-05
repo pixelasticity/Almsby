@@ -1,4 +1,5 @@
 import Countdown from "@/components/landing/Countdown";
+import GoogleAnalytics from "@/components/landing/GoogleAnalytics";
 import WaitlistForm from "@/components/landing/WaitlistForm";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import { BarsIcon, LayersIcon, PlugIcon, ZapIcon } from "@/components/icons";
@@ -66,6 +67,7 @@ export default async function PublicHomePage() {
   const n = await getTranslations("nav");
   return (
     <div className={styles.root}>
+      <GoogleAnalytics />
       <header className={styles.nav}>
         <div className={styles.navBrand}>
           <div className={styles.logoBox} aria-hidden="true">
@@ -158,7 +160,9 @@ export default async function PublicHomePage() {
       </section>
 
       <footer className={styles.footer}>
-        <span className={styles.footerText}>{t("footerText")}</span>
+        <span className={styles.footerText}>
+          {t("footerText", { year: new Date().getFullYear() })}
+        </span>
         <div className={styles.footerBadge}>
           <span className={styles.pulseDot} />
           {t("footerBadge")}

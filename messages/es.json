@@ -3,7 +3,7 @@
     "brand": "Almsby"
   },
   "nav": {
-    "launchNote": "Lanzamiento en diciembre de 2026",
+    "launchNote": "Lanzamiento el 11 de enero de 2027",
     "dashboard": "Panel",
     "products": "Productos",
     "settings": "Ajustes",
@@ -30,7 +30,7 @@
     "cardFootprintLabel": "Huella de carbono",
     "cardFootprintValue": "2,3 kg CO₂e",
     "cardProduct": "Jersey de cuello redondo",
-    "cardCollection": "Colección Otoño 2026",
+    "cardCollection": "Colección Primavera 2027",
     "cardDppReady": "Listo para el DPP",
     "cardGtin": "GS1 · 01234567890128",
     "cardRowMadeOf": "Compuesto de",
@@ -40,7 +40,7 @@
     "cardRowEndOfLifeValue": "Reparable · devolución",
     "cardVerified": "Verificado",
     "timelineTitle": "El reloj del pasaporte ya está en marcha.",
-    "timelineBody": "El registro central de pasaportes de la UE entró en funcionamiento en julio de 2026 — no es un rumor, es infraestructura en uso. Almsby gestiona el código y el pasaporte juntos, para que estés preparado para lo que llegue primero.",
+    "timelineBody": "El Reglamento sobre Diseño Ecológico para Productos Sostenibles de la UE ya es ley. Las normas del pasaporte llegan por oleadas, categoría por categoría, y los textiles están en la lista. Almsby gestiona el código y el pasaporte juntos, para que estés preparado para lo que llegue primero.",
     "featureEyebrow": "Todo lo que necesitas",
     "featureTitle": "Una sola plataforma. Cero ansiedad por el cumplimiento.",
     "feature1Title": "Tu código 2D, listo para imprimir",
@@ -51,7 +51,7 @@
     "feature3Body": "Configuración guiada en lenguaje sencillo — te ayudamos a conseguir un prefijo GS1 o a importar los GTIN que ya tienes.",
     "feature4Title": "Panel de cumplimiento",
     "feature4Body": "Una visión clara de «¿estoy listo?» — el estado de Sunrise 2027 y del DPP, por producto, de un vistazo.",
-    "footerText": "© 2026 Almsby · Cada producto tiene una historia.",
+    "footerText": "© {year} Almsby · Cada producto tiene una historia.",
     "footerBadge": "Construido sobre GS1 Digital Link"
   },
   "deadlines": {
@@ -78,8 +78,10 @@
     "emailPlaceholder": "tucorreo@ejemplo.com",
     "emailLabel": "Correo electrónico",
     "submit": "Reserva tu acceso anticipado",
-    "helper": "Lanzamiento en diciembre de 2026 — el acceso anticipado incluye un descuento. Cero spam, siempre.",
+    "pending": "Guardando…",
+    "helper": "Lanzamiento el 11 de enero de 2027 — el acceso anticipado incluye un descuento de lanzamiento. Cero spam, siempre.",
     "error": "Introduce un correo válido para obtener acceso anticipado.",
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
     "success": "¡Estás dentro! Te contactaremos antes del lanzamiento."
   },
   "auth": {

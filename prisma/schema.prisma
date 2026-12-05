@@ -108,3 +108,26 @@ model ComplianceStatus {
   dppFieldsComplete Boolean  @default(false)
   lastCheckedAt     DateTime @default(now())
 }
+
+// Landing-page waitlist. Public, unauthenticated, write-only.
+//
+// This exists because the form was visual-only: it validated the address, showed
+// "You're in!", and discarded it. The sentence is only true if this row exists.
+//
+// `email` is UNIQUE and stored lowercased (lib/waitlist/actions.ts). The
+// constraint is what makes a double submit idempotent — and it is deliberately
+// NOT reported back as "already subscribed", which would confirm list membership
+// to anyone who guesses an address.
+//
+// No IP address, no user agent. Pre-launch abuse control is a honeypot + this
+// unique constraint; if junk ever lands here, the fix is a hashed-IP throttle,
+// not a schema change.
+model EarlyAccessEmail {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  locale    String? // en | es at the time of signup — the launch email's language
+  source    String? // "landing" today; keeps future entry points distinguishable
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

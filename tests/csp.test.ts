@@ -58,7 +58,20 @@ describe("contentSecurityPolicy", () => {
   it("embeds the per-request nonce in script-src", () => {
     const policy = contentSecurityPolicy({ nonce: NONCE });
     expect(directive(policy, "script-src")).toBe(
-      `script-src 'self' 'nonce-${NONCE}' 'strict-dynamic'`
+      `script-src 'self' 'nonce-${NONCE}' 'strict-dynamic' https://www.googletagmanager.com`
+    );
+  });
+
+  it("allows the GA4 beacon and pixel hosts, which fail silently when missing", () => {
+    const policy = contentSecurityPolicy({ nonce: NONCE });
+    expect(directive(policy, "connect-src")).toContain(
+      "https://www.google-analytics.com"
+    );
+    expect(directive(policy, "connect-src")).toContain(
+      "https://*.analytics.google.com"
+    );
+    expect(directive(policy, "img-src")).toContain(
+      "https://www.google-analytics.com"
     );
   });
 

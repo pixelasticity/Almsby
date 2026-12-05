@@ -39,6 +39,31 @@ export type CspOptions = {
  * third-party URL never reaches the database, so the wildcard cannot be turned
  * into an arbitrary image proxy by a hostile value.
  */
+/**
+ * Google Analytics 4, loaded on the public landing page only.
+ *
+ * THREE places matter, and two of them fail SILENTLY when missed: the page
+ * renders, gtag loads, and every event is dropped by the browser with nothing
+ * but a console violation.
+ *
+ *   - `script-src` lists the gtag host for CSP2 clients, which ignore
+ *     `'strict-dynamic'`. Modern browsers do not need it: the tag is injected by
+ *     the already-trusted app bundle, which `'strict-dynamic'` permits.
+ *   - `connect-src` carries the beacons (`/g/collect`, including the regional
+ *     `region1` host).
+ *   - `img-src` carries the `<noscript>` fallback pixel.
+ */
+const GA_SCRIPT_HOST = "https://www.googletagmanager.com";
+const GA_COLLECT_HOSTS = [
+  "https://www.google-analytics.com",
+  "https://*.google-analytics.com",
+  "https://*.analytics.google.com",
+].join(" ");
+const GA_PIXEL_HOSTS = [
+  "https://www.google-analytics.com",
+  "https://*.google-analytics.com",
+].join(" ");
+
 export function imgSrcDirective(r2PublicDomain?: string): string {
   const host = (r2PublicDomain ?? "")
     .trim()
@@ -52,6 +77,7 @@ export function imgSrcDirective(r2PublicDomain?: string): string {
     "blob:",
     "https://*.r2.dev",
     host ? `https://${host}` : "",
+    GA_PIXEL_HOSTS,
   ]
     .filter(Boolean)
     .join(" ");
@@ -61,11 +87,11 @@ export function imgSrcDirective(r2PublicDomain?: string): string {
 export function contentSecurityPolicy({ nonce, r2PublicDomain }: CspOptions): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${GA_SCRIPT_HOST}`,
     "style-src 'self' 'unsafe-inline'",
     imgSrcDirective(r2PublicDomain),
     "font-src 'self'",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+    `connect-src 'self' https://*.supabase.co wss://*.supabase.co ${GA_COLLECT_HOSTS}`,
     "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'self'",
