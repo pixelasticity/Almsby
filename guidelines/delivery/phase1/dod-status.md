@@ -1,7 +1,9 @@
 # Phase 1 — Definition of Done status tracker
 
 Mirrors `almsby-phase1-dev-brief.md` §10. Update this file as items close;
-the brief itself stays immutable as the spec. Last reviewed: 2026-09-02.
+the brief itself stays immutable as the spec. Last reviewed: 2026-12-04.
+
+---
 
 ---
 
