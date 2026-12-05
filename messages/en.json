@@ -3,13 +3,23 @@
     "brand": "Almsby"
   },
   "nav": {
-    "launchNote": "Launching December 2026",
+    "launchNote": "Launching January 11, 2027",
     "dashboard": "Dashboard",
     "products": "Products",
     "settings": "Settings",
+    "privacyPolicy": "Privacy Policy",
+    "feedback": "Share Feedback",
     "signOut": "Sign out",
     "primary": "Primary",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "accountFallbackName": "Me",
+    "workspaceFallbackName": "Workspace",
+    "myAccount": "My account",
+    "menuLabel": "Account menu",
+    "recentProducts": "Recent products",
+    "breadcrumb": "Breadcrumb",
+    "support": "Support",
+    "changelog": "Changelog"
   },
   "landing": {
     "heroBadge": "GS1 Sunrise 2027 · EU Digital Product Passports",
@@ -20,7 +30,7 @@
     "cardFootprintLabel": "Carbon footprint",
     "cardFootprintValue": "2.3 kg CO₂e",
     "cardProduct": "Merino Crew Neck",
-    "cardCollection": "Autumn Collection 2026",
+    "cardCollection": "Spring Collection 2027",
     "cardDppReady": "DPP Ready",
     "cardGtin": "GS1 · 01234567890128",
     "cardRowMadeOf": "Made of",
@@ -30,7 +40,7 @@
     "cardRowEndOfLifeValue": "Repairable · take-back",
     "cardVerified": "Verified",
     "timelineTitle": "The passport clock is already ticking.",
-    "timelineBody": "The EU central passport registry went live in July 2026 — this is not a rumor, it is running infrastructure. Almsby handles the barcode and the passport together, so you are ready for whichever wave comes first.",
+    "timelineBody": "The EU's Ecodesign for Sustainable Products Regulation is already law. The passport rules arrive in waves, category by category, and textiles are on the list. Almsby handles the barcode and the passport together, so you're ready for whichever wave comes first.",
     "featureEyebrow": "Everything you need",
     "featureTitle": "One platform. Zero compliance anxiety.",
     "feature1Title": "Your 2D Barcode, Ready to Print",
@@ -41,7 +51,7 @@
     "feature3Body": "Guided setup in plain language — we help you get a GS1 prefix, or import the GTINs you already have.",
     "feature4Title": "Compliance Dashboard",
     "feature4Body": "A plain-language am-I-ready-yet view — Sunrise 2027 and DPP status, per product, in one glance.",
-    "footerText": "© 2026 Almsby · Every product has a story.",
+    "footerText": "© {year} Almsby · Every product has a story.",
     "footerBadge": "Built on GS1 Digital Link"
   },
   "deadlines": {
@@ -68,8 +78,10 @@
     "emailPlaceholder": "your@email.com",
     "emailLabel": "Email",
     "submit": "Get Early Access",
-    "helper": "Launching December 2026 — early access includes a launch discount. No spam, ever.",
+    "pending": "Saving…",
+    "helper": "Launching January 11, 2027 — early access includes a launch discount. No spam, ever.",
     "error": "Enter a valid email to get early access.",
+    "saveFailed": "That didn't save. Please try again.",
     "success": "You're in! We'll reach out before launch."
   },
   "auth": {
@@ -131,6 +143,7 @@
     "gtinErrorInUse": "That GTIN is already attached to another product in your business.",
     "gtinErrorSave": "Could not save the GTIN. Please try again.",
     "backToProducts": "Back to products",
+    "label": "Label",
     "concierge": {
       "choiceTitle": "Set up your product barcode",
       "choiceBody": "To sell with major retailers and enable digital scanning, your product needs a unique barcode identifier (GTIN). If you're new to this, we'll walk you through it step by step.",
@@ -163,8 +176,10 @@
     "gtinSetupConcierge": "I need a GTIN",
     "barcodeSectionTitle": "Barcode (dual-marked)",
     "barcodeUnverifiedNote": "This barcode renders correctly but has not yet been verified by an automated decode scan (#7). Do not print for retail until verified.",
+    "barcodeRenderError": "Barcode preview couldn't load. Refresh the page to try again.",
     "labelPrintHint": "Print this label with your browser's print feature. Sizing is calibrated for print in #9.",
     "labelPrintLink": "Print label",
+    "labelLoading": "Verifying and preparing your label…",
     "labelVerified": "Verified: all symbols decode correctly. Safe to print.",
     "labelFailed": "Barcode failed decode validation. Do not print — contact support.",
     "labelDownloadsTitle": "Print-ready downloads",
@@ -189,7 +204,89 @@
   },
   "story": {
     "title": "Product story",
-    "placeholder": "Phase 0 placeholder. Full story-page rendering lands in Phase 2. Requested GTIN: {gtin}."
+    "edit": "Edit story",
+    "statusDraft": "Draft — not visible to shoppers yet",
+    "statusPublished": "Published",
+    "headlineLabel": "Headline",
+    "headlinePlaceholder": "Give your story a title…",
+    "headlineHelper": "Shows at the top of your public story page.",
+    "comingSoonTitle": "Coming Soon",
+    "comingSoonBody": "The maker is still crafting this story. Check back soon for a glimpse into the process.",
+    "emptyHint": "Start adding blocks to see the story unfold...",
+    "poweredBy": "Powered by Almsby",
+    "photoAlt": "Product photo {number}",
+    "photoRoles": {
+      "materials": "Materials",
+      "process": "Process",
+      "details": "Details",
+      "makers": "Makers",
+      "in_use": "In use"
+    }
+  },
+  "storyStudio": {
+    "subtitle": "Story Studio",
+    "statusLive": "Live",
+    "statusDraft": "Draft",
+    "statusLabelLive": "Story status: Live",
+    "statusLabelDraft": "Story status: Draft",
+    "unsaved": "Unsaved",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "publish": "Publish Story",
+    "unpublish": "Unpublish",
+    "confirmUnpublish": "Unpublish this story? It will no longer be visible to shoppers.",
+    "contentHeading": "Story Content",
+    "editorLoadError": "The story editor could not be loaded. Refresh the page to try again. If this keeps happening, the saved story content may be corrupted — contact support with the exact error.",
+    "viewLive": "View live story",
+    "tabEdit": "Edit",
+    "tabPreview": "Preview",
+    "editorPlaceholder": "Write your story…",
+    "editorAriaLabel": "Story editor content",
+    "paragraphStyleLabel": "Paragraph style",
+    "paragraphOption": "Paragraph",
+    "linkButton": "Link",
+    "linkAriaLabel": "Link URL",
+    "linkApply": "Apply",
+    "linkRemove": "Remove",
+    "linkErrorEmpty": "Enter a URL.",
+    "linkErrorScheme": "Link must start with http:// or https://",
+    "photosHeading": "Photos",
+    "photosHelper": "Add photos of your materials, process, or finished piece. Large images are resized automatically before they're uploaded.",
+    "photosCount": "{count, plural, one {# photo} other {# photos}}",
+    "photosUploadingCount": "{count, plural, one {Uploading # photo…} other {Uploading # photos…}}",
+    "photosDropPrompt": "Drag and drop photos here",
+    "photosBrowse": "or choose files",
+    "photosTypes": "JPEG, PNG, WebP, AVIF, or GIF · up to 25 MB each",
+    "photosRemove": "Remove photo",
+    "photosTileAlt": "Photo {number}",
+    "photosUnsaved": "Not saved yet — use Save to keep these photos.",
+    "photosUnsupported": "{name} isn't a file type we can use. Try JPEG, PNG, WebP, AVIF, or GIF.",
+    "photosTooLarge": "{name} is larger than 25 MB. Try a smaller version.",
+    "photosMaxReached": "You can add up to {max} photos.",
+    "photosUploadFailed": "Could not upload {name}. Please try again.",
+    "photosRoleLabel": "What this photo shows",
+    "photosRolePrompt": "Choose one",
+    "photosCaptionLabel": "Caption",
+    "photosCaptionPlaceholder": "Add a caption (optional)",
+    "photosSetCover": "Make cover",
+    "photosDetailsTitle": "Describe your photos",
+    "photosDetailsHint": "Optional. The role and caption appear with each photo on your story page, and they save with the story.",
+    "photosDetailsDone": "Done",
+    "photosDetailsSkip": "Skip for now",
+    "photosDetailsClose": "Close",
+    "photosEditDetails": "Edit details",
+    "previewDraftNotice": "Draft — shoppers see “Coming soon” until you publish."
+  },
+  "passport": {
+    "title": "Product Passport Data",
+    "gtin": "GTIN-14",
+    "origin": "Origin",
+    "material": "Material",
+    "recyclable": "Recyclable",
+    "notSet": "Not set",
+    "yes": "Yes",
+    "no": "No"
   },
   "business": {
     "creation": {
@@ -208,17 +305,39 @@
         "subtitle": "Pick the category that best describes what you sell or build.",
         "category": {
           "label": "Industry Category",
-          "helper": "Helps us pre-configure the right tools for your dashboard."
+          "helper": "Helps us pre-configure the right tools for your dashboard.",
+          "options": {
+            "apparel": "Apparel / textiles",
+            "food": "Food & beverage",
+            "home": "Home & goods",
+            "beauty": "Beauty & care",
+            "electronics": "Electronics",
+            "other": "Other"
+          }
         },
         "cta": "Next: Localization"
       },
       "step3": {
         "title": "Where are you operating?",
         "country": {
-          "label": "Country"
+          "label": "Country",
+          "options": {
+            "us": "United States",
+            "gb": "United Kingdom",
+            "ca": "Canada",
+            "au": "Australia",
+            "other": "Other"
+          }
         },
         "currency": {
-          "label": "Default Currency"
+          "label": "Default Currency",
+          "options": {
+            "usd": "USD — US dollar",
+            "gbp": "GBP — Pound",
+            "eur": "EUR — Euro",
+            "cad": "CAD — Canadian dollar",
+            "aud": "AUD — Australian dollar"
+          }
         },
         "helper": "Sets your baseline tax calculations and store payouts.",
         "cta": "Launch Workspace"
@@ -231,7 +350,8 @@
       "nameTooShort": "Business names must be at least 2 characters long.",
       "categoryRequired": "Select an industry category to customize your workspace tools.",
       "countryRequired": "Select your primary operating country.",
-      "currencyRequired": "Select a default currency for pricing and payouts."
+      "currencyRequired": "Select a default currency for pricing and payouts.",
+      "workspaceCheckFailed": "Could not check your workspace. Please refresh or try again."
     }
   },
   "errors": {

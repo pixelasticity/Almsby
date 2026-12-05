@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import styles from "@/styles/landing.module.css";
 
-const LAUNCH_AT = Date.parse("2026-12-01T00:00:00Z");
+// Launch day L. Must match founder/launch.md (Mon 2027-01-11).
+// Keep an explicit offset: a bare Z makes the countdown hit zero at 16:00 PT
+// the day before, which reads as a broken timer in the target market.
+const LAUNCH_AT = Date.parse("2027-01-11T00:00:00-08:00");
 
 type Time = { days: number; hours: number; minutes: number; seconds: number };
 

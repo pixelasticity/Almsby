@@ -2,31 +2,144 @@
    modules via `composes` — so call sites keep their own class names and no
    TSX changes are needed. Only declarations that are byte-identical across
    the adopting forms live here; deliberate per-form variation (AuthForm's
-   compact field/label, the wizard's spacing) intentionally stays local. */
+   compact field/label, the wizard's spacing, GTIN inputs' tabular numerals)
+   intentionally stays local.
+
+   One control aesthetic, taken from the TipTap editor card: card background,
+   1px border token, 8px radius. Brand-blue focus ring. Full state coverage
+   (hover / focus / disabled / readonly / invalid / placeholder) so every
+   field behaves identically. Invalid styling keys off [aria-invalid="true"],
+   which forms must set alongside their error text. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--neutral-300);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-md);
+  transition:
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast);
+}
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+/* Keep the native select semantics (keyboard/AT behavior), but strip the
+   native widget so the frame matches inputs, and draw our own chevron.
+   Forced-colors mode restores the native widget — the SVG chevron doesn't
+   survive system contrast themes. */
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23b5aba7' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.25rem;
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  .select {
+    appearance: auto;
+    -webkit-appearance: auto;
+    background-image: none;
+  }
+}
+
+.input:hover:not(:focus):not(:disabled),
+.textarea:hover:not(:focus):not(:disabled),
+.select:hover:not(:focus):not(:disabled) {
+  border-color: var(--neutral-400);
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--blue-400);
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.input:disabled,
+.textarea:disabled,
+.select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: var(--neutral-100);
+}
+
+.input[readonly],
+.textarea[readonly] {
+  border-color: var(--neutral-200);
+  background: var(--neutral-100);
+  cursor: default;
+}
+
+/* Invalid — pairs with the form's error text; set aria-invalid="true" in TSX
+   when an error is shown so style and announcement happen together. */
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"],
+.select[aria-invalid="true"] {
+  border-color: var(--danger-500);
+}
+
+.input[aria-invalid="true"]:focus,
+.textarea[aria-invalid="true"]:focus,
+.select[aria-invalid="true"]:focus {
+  box-shadow: var(--shadow-focus-ring-danger);
+}
+
+.input::placeholder,
+.textarea::placeholder,
+.select::placeholder {
+  color: var(--neutral-400);
+  opacity: 1;
+}
 
 .helper {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
   color: var(--neutral-600);
 }
 
 .error {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--danger-600);
 }
 
 /* The green pill action shared by product/GTIN/onboarding forms. */
 .pill {
-  padding: 10px 20px;
+  padding: var(--space-4) var(--space-9);
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   background: var(--green-600);
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 700;
   cursor: pointer;
 }

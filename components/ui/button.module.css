@@ -1,0 +1,66 @@
+/* Single source of truth for button appearance — consumed by Button.tsx.
+   Primary = green action (matches the .pill in form-controls.module.css),
+   Secondary = neutral, Ghost = icon-only (transparent, inherits color).
+   All use globals.css tokens exclusively. */
+
+.primary,
+.secondary {
+  display: inline-block;
+  padding: var(--space-4) var(--space-8);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  cursor: pointer;
+  text-align: center;
+}
+
+.primary {
+  background: var(--green-600);
+  color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--green-700);
+}
+
+.secondary {
+  background: var(--neutral-200);
+  color: var(--neutral-800);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--neutral-300);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Ghost: icon-only buttons (remove "×", add block). Transparent, inherits
+   color so callers set their own via the style prop. */
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px var(--space-2);
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: var(--leading-none);
+  cursor: pointer;
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--neutral-200);
+}
+
+.ghost:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

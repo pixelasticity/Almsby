@@ -3,13 +3,23 @@
     "brand": "Almsby"
   },
   "nav": {
-    "launchNote": "Lanzamiento en diciembre de 2026",
+    "launchNote": "Lanzamiento el 11 de enero de 2027",
     "dashboard": "Panel",
     "products": "Productos",
     "settings": "Ajustes",
+    "privacyPolicy": "Política de privacidad",
+    "feedback": "Comparte tu opinión",
     "signOut": "Cerrar sesión",
     "primary": "Principal",
-    "skipToContent": "Saltar al contenido"
+    "skipToContent": "Saltar al contenido",
+    "accountFallbackName": "Mi cuenta",
+    "workspaceFallbackName": "Espacio de trabajo",
+    "myAccount": "Mi cuenta",
+    "menuLabel": "Menú de cuenta",
+    "recentProducts": "Productos recientes",
+    "breadcrumb": "Ruta de navegación",
+    "support": "Soporte",
+    "changelog": "Novedades"
   },
   "landing": {
     "heroBadge": "GS1 Sunrise 2027 · Pasaportes Digitales de Producto de la UE",
@@ -20,7 +30,7 @@
     "cardFootprintLabel": "Huella de carbono",
     "cardFootprintValue": "2,3 kg CO₂e",
     "cardProduct": "Jersey de cuello redondo",
-    "cardCollection": "Colección Otoño 2026",
+    "cardCollection": "Colección Primavera 2027",
     "cardDppReady": "Listo para el DPP",
     "cardGtin": "GS1 · 01234567890128",
     "cardRowMadeOf": "Compuesto de",
@@ -30,7 +40,7 @@
     "cardRowEndOfLifeValue": "Reparable · devolución",
     "cardVerified": "Verificado",
     "timelineTitle": "El reloj del pasaporte ya está en marcha.",
-    "timelineBody": "El registro central de pasaportes de la UE entró en funcionamiento en julio de 2026 — no es un rumor, es infraestructura en uso. Almsby gestiona el código y el pasaporte juntos, para que estés preparado para lo que llegue primero.",
+    "timelineBody": "El Reglamento sobre Diseño Ecológico para Productos Sostenibles de la UE ya es ley. Las normas del pasaporte llegan por oleadas, categoría por categoría, y los textiles están en la lista. Almsby gestiona el código y el pasaporte juntos, para que estés preparado para lo que llegue primero.",
     "featureEyebrow": "Todo lo que necesitas",
     "featureTitle": "Una sola plataforma. Cero ansiedad por el cumplimiento.",
     "feature1Title": "Tu código 2D, listo para imprimir",
@@ -41,7 +51,7 @@
     "feature3Body": "Configuración guiada en lenguaje sencillo — te ayudamos a conseguir un prefijo GS1 o a importar los GTIN que ya tienes.",
     "feature4Title": "Panel de cumplimiento",
     "feature4Body": "Una visión clara de «¿estoy listo?» — el estado de Sunrise 2027 y del DPP, por producto, de un vistazo.",
-    "footerText": "© 2026 Almsby · Cada producto tiene una historia.",
+    "footerText": "© {year} Almsby · Cada producto tiene una historia.",
     "footerBadge": "Construido sobre GS1 Digital Link"
   },
   "deadlines": {
@@ -68,8 +78,10 @@
     "emailPlaceholder": "tucorreo@ejemplo.com",
     "emailLabel": "Correo electrónico",
     "submit": "Reserva tu acceso anticipado",
-    "helper": "Lanzamiento en diciembre de 2026 — el acceso anticipado incluye un descuento. Cero spam, siempre.",
+    "pending": "Guardando…",
+    "helper": "Lanzamiento el 11 de enero de 2027 — el acceso anticipado incluye un descuento de lanzamiento. Cero spam, siempre.",
     "error": "Introduce un correo válido para obtener acceso anticipado.",
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
     "success": "¡Estás dentro! Te contactaremos antes del lanzamiento."
   },
   "auth": {
@@ -131,6 +143,7 @@
     "gtinErrorInUse": "Ese GTIN ya está asociado a otro producto de tu negocio.",
     "gtinErrorSave": "No se pudo guardar el GTIN. Inténtalo de nuevo.",
     "backToProducts": "Volver a productos",
+    "label": "Etiqueta",
     "concierge": {
       "choiceTitle": "Configura el código de barras de tu producto",
       "choiceBody": "Para vender en grandes minoristas y habilitar el escaneo digital, tu producto necesita un identificador de código de barras único (GTIN). Si eres nuevo en esto, te guiaremos paso a paso.",
@@ -163,8 +176,10 @@
     "gtinSetupConcierge": "Necesito un GTIN",
     "barcodeSectionTitle": "Código de barras (doble marcado)",
     "barcodeUnverifiedNote": "Este código de barras se renderiza correctamente, pero aún no se ha verificado mediante un escaneo de decodificación automatizado (#7). No lo uses para minoristas hasta que se verifique.",
+    "barcodeRenderError": "No se pudo cargar la vista previa del código de barras. Actualiza la página para volver a intentarlo.",
     "labelPrintHint": "Imprime esta etiqueta con la función de impresión de tu navegador. El marcado está calibrado para imprimir en #9.",
     "labelPrintLink": "Imprimir etiqueta",
+    "labelLoading": "Verificando y preparando tu etiqueta…",
     "labelVerified": "Verificado: todos los códigos se decodifican correctamente. Seguro para imprimir.",
     "labelFailed": "El código de barras falló la validación de decodificación. No imprimas: contacta con soporte.",
     "labelDownloadsTitle": "Descargas listas para imprimir",
@@ -189,7 +204,89 @@
   },
   "story": {
     "title": "Historia del producto",
-    "placeholder": "Placeholder de la Fase 0. El renderizado completo de la página de historia llega en la Fase 2. GTIN solicitado: {gtin}."
+    "edit": "Editar historia",
+    "statusDraft": "Borrador — aún no visible para los compradores",
+    "statusPublished": "Publicado",
+    "headlineLabel": "Titular",
+    "headlinePlaceholder": "Ponle un título a tu historia…",
+    "headlineHelper": "Aparece en la parte superior de tu página de historia pública.",
+    "comingSoonTitle": "Próximamente",
+    "comingSoonBody": "El fabricante todavía está creando esta historia. Vuelve pronto para descubrir el proceso.",
+    "emptyHint": "Empieza a añadir bloques para ver cómo se desarrolla la historia…",
+    "poweredBy": "Powered by Almsby",
+    "photoAlt": "Foto del producto {number}",
+    "photoRoles": {
+      "materials": "Materiales",
+      "process": "Proceso",
+      "details": "Detalles",
+      "makers": "Artesanos",
+      "in_use": "En uso"
+    }
+  },
+  "storyStudio": {
+    "subtitle": "Story Studio",
+    "statusLive": "Publicada",
+    "statusDraft": "Borrador",
+    "statusLabelLive": "Estado de la historia: publicada",
+    "statusLabelDraft": "Estado de la historia: borrador",
+    "unsaved": "Sin guardar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "publish": "Publicar historia",
+    "unpublish": "Despublicar",
+    "confirmUnpublish": "¿Despublicar esta historia? Ya no será visible para los compradores.",
+    "contentHeading": "Contenido de la historia",
+    "editorLoadError": "No se pudo cargar el editor de historias. Actualiza la página e inténtalo de nuevo. Si el problema continúa, el contenido guardado de la historia puede estar dañado; contacta con soporte e indica el error exacto.",
+    "viewLive": "Ver la historia publicada",
+    "tabEdit": "Editar",
+    "tabPreview": "Vista previa",
+    "editorPlaceholder": "Escribe tu historia…",
+    "editorAriaLabel": "Contenido del editor de historia",
+    "paragraphStyleLabel": "Estilo de párrafo",
+    "paragraphOption": "Párrafo",
+    "linkButton": "Enlace",
+    "linkAriaLabel": "URL del enlace",
+    "linkApply": "Aplicar",
+    "linkRemove": "Quitar",
+    "linkErrorEmpty": "Introduce una URL.",
+    "linkErrorScheme": "El enlace debe empezar por http:// o https://",
+    "photosHeading": "Fotos",
+    "photosHelper": "Añade fotos de tus materiales, tu proceso o la pieza terminada. Las imágenes grandes se redimensionan automáticamente antes de subirse.",
+    "photosCount": "{count, plural, one {# foto} other {# fotos}}",
+    "photosUploadingCount": "{count, plural, one {Subiendo # foto…} other {Subiendo # fotos…}}",
+    "photosDropPrompt": "Arrastra y suelta las fotos aquí",
+    "photosBrowse": "o elige archivos",
+    "photosTypes": "JPEG, PNG, WebP, AVIF o GIF · hasta 25 MB cada una",
+    "photosRemove": "Eliminar foto",
+    "photosTileAlt": "Foto {number}",
+    "photosUnsaved": "Aún sin guardar — usa Guardar para conservar estas fotos.",
+    "photosUnsupported": "{name} no es un tipo de archivo compatible. Prueba con JPEG, PNG, WebP, AVIF o GIF.",
+    "photosTooLarge": "{name} supera los 25 MB. Prueba con una versión más pequeña.",
+    "photosMaxReached": "Puedes añadir hasta {max} fotos.",
+    "photosUploadFailed": "No se pudo subir {name}. Inténtalo de nuevo.",
+    "photosRoleLabel": "Qué muestra esta foto",
+    "photosRolePrompt": "Elige una",
+    "photosCaptionLabel": "Descripción",
+    "photosCaptionPlaceholder": "Añade una descripción (opcional)",
+    "photosSetCover": "Usar como portada",
+    "photosDetailsTitle": "Describe tus fotos",
+    "photosDetailsHint": "Opcional. El tipo de foto y la descripción aparecen con cada foto en la página de tu historia, y se guardan al guardar la historia.",
+    "photosDetailsDone": "Listo",
+    "photosDetailsSkip": "Saltar por ahora",
+    "photosDetailsClose": "Cerrar",
+    "photosEditDetails": "Editar detalles",
+    "previewDraftNotice": "Borrador — los clientes ven «Próximamente» hasta que publiques."
+  },
+  "passport": {
+    "title": "Datos del pasaporte del producto",
+    "gtin": "GTIN-14",
+    "origin": "Origen",
+    "material": "Material",
+    "recyclable": "Reciclable",
+    "notSet": "Sin especificar",
+    "yes": "Sí",
+    "no": "No"
   },
   "business": {
     "creation": {
@@ -208,17 +305,39 @@
         "subtitle": "Elige la categoría que mejor describa lo que vendes o fabricas.",
         "category": {
           "label": "Categoría de la industria",
-          "helper": "Nos ayuda a preconfigurar las herramientas adecuadas para tu panel."
+          "helper": "Nos ayuda a preconfigurar las herramientas adecuadas para tu panel.",
+          "options": {
+            "apparel": "Prendas y textiles",
+            "food": "Alimentación y bebidas",
+            "home": "Hogar y artículos",
+            "beauty": "Belleza y cuidado personal",
+            "electronics": "Electrónica",
+            "other": "Otros"
+          }
         },
         "cta": "Siguiente: Localización"
       },
       "step3": {
         "title": "¿Desde dónde operas?",
         "country": {
-          "label": "País"
+          "label": "País",
+          "options": {
+            "us": "Estados Unidos",
+            "gb": "Reino Unido",
+            "ca": "Canadá",
+            "au": "Australia",
+            "other": "Otros"
+          }
         },
         "currency": {
-          "label": "Moneda por defecto"
+          "label": "Moneda por defecto",
+          "options": {
+            "usd": "USD — dólar estadounidense",
+            "gbp": "GBP — libra esterlina",
+            "eur": "EUR — euro",
+            "cad": "CAD — dólar canadiense",
+            "aud": "AUD — dólar australiano"
+          }
         },
         "helper": "Establece los cálculos de impuestos base y los pagos de tu tienda.",
         "cta": "Lanzar el espacio de trabajo"
@@ -231,7 +350,8 @@
       "nameTooShort": "El nombre del negocio debe tener al menos 2 caracteres.",
       "categoryRequired": "Selecciona una categoría de industria para personalizar las herramientas de tu espacio de trabajo.",
       "countryRequired": "Selecciona tu país de operación principal.",
-      "currencyRequired": "Selecciona una moneda por defecto para precios y pagos."
+      "currencyRequired": "Selecciona una moneda por defecto para precios y pagos.",
+      "workspaceCheckFailed": "No se pudo comprobar tu espacio de trabajo. Actualiza la página o inténtalo de nuevo."
     }
   },
   "errors": {

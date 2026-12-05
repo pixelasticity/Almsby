@@ -90,7 +90,12 @@ model StoryPage {
   product     Product  @relation(fields: [productId], references: [id])
   headline    String?
   bodyContent Json? // structured blocks — {type: 'paragraph' | 'heading', text: string}[] (Phase 2 CMS)
-  photos      String[] @default([])
+  // Structured photo metadata, not bare URLs: each entry is
+  // { url, role?: PhotoRole, caption?: string } so a photo can say WHAT it shows
+  // (materials / process / details / makers / in_use) and carry a caption.
+  // See lib/story/photos.ts for the shape, the write gate, and the read-path
+  // normalization that upgrades legacy bare-URL rows.
+  photos      Json     @default("[]")
   published   Boolean  @default(false)
   updatedAt   DateTime @updatedAt
 }
@@ -102,4 +107,27 @@ model ComplianceStatus {
   sunrise2027Ready  Boolean  @default(false)
   dppFieldsComplete Boolean  @default(false)
   lastCheckedAt     DateTime @default(now())
+}
+
+// Landing-page waitlist. Public, unauthenticated, write-only.
+//
+// This exists because the form was visual-only: it validated the address, showed
+// "You're in!", and discarded it. The sentence is only true if this row exists.
+//
+// `email` is UNIQUE and stored lowercased (lib/waitlist/actions.ts). The
+// constraint is what makes a double submit idempotent — and it is deliberately
+// NOT reported back as "already subscribed", which would confirm list membership
+// to anyone who guesses an address.
+//
+// No IP address, no user agent. Pre-launch abuse control is a honeypot + this
+// unique constraint; if junk ever lands here, the fix is a hashed-IP throttle,
+// not a schema change.
+model EarlyAccessEmail {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  locale    String? // en | es at the time of signup — the launch email's language
+  source    String? // "landing" today; keeps future entry points distinguishable
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
