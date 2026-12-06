@@ -20,17 +20,34 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
 
-      - name: Guard - migration history must be consistent
+      - name: Guard - database reachable and migration history consistent
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           DIRECT_URL: ${{ secrets.STAGING_DIRECT_URL }}
         run: |
-          npx prisma migrate status 2>&1 | tee /tmp/migrate-status.txt
-          if grep -qiE 'inconsistent|drift|not in sync|failed to apply' /tmp/migrate-status.txt; then
-            echo "::error::Aborting: Prisma migration history is inconsistent or drifted (${{ github.ref_name }})."
+          STATUS_OUT=/tmp/migrate-status.txt
+          # No pipe. `prisma migrate status | tee file` reports tee's exit code,
+          # which is how this guard printed "Guard OK" on a run where the
+          # database could not be reached. Capture, print, then judge the file.
+          npx prisma migrate status > "$STATUS_OUT" 2>&1 || true
+          cat "$STATUS_OUT"
+
+          if grep -qiE 'inconsistent|drift|not in sync|failed to apply' "$STATUS_OUT"; then
+            echo "::error::Aborting: migration history is inconsistent or drifted (${{ github.ref_name }})."
             exit 1
           fi
-          echo "Guard OK: history consistent (pending migrations are expected and will be applied next)."
+
+          # Fail closed. `migrate status` exits 1 BOTH when migrations are
+          # pending (expected — the next step applies them) and when the
+          # database is unreachable, so the exit code cannot tell those apart.
+          # Only one of these sentences proves the database answered and the
+          # history was actually read:
+          if ! grep -qiE 'Database schema is up to date|not yet been applied' "$STATUS_OUT"; then
+            echo "::error::Aborting: migrate status produced no recognisable result — cannot verify the database (${{ github.ref_name }})."
+            exit 1
+          fi
+
+          echo "Guard OK: database reachable, history consistent (pending migrations are applied by the next step)."
 
       - name: Apply migrations to staging
         env:
@@ -58,17 +75,34 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
 
-      - name: Guard - migration history must be consistent
+      - name: Guard - database reachable and migration history consistent
         env:
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
           DIRECT_URL: ${{ secrets.PROD_DIRECT_URL }}
         run: |
-          npx prisma migrate status 2>&1 | tee /tmp/migrate-status.txt
-          if grep -qiE 'inconsistent|drift|not in sync|failed to apply' /tmp/migrate-status.txt; then
-            echo "::error::Aborting: Prisma migration history is inconsistent or drifted (${{ github.ref_name }})."
+          STATUS_OUT=/tmp/migrate-status.txt
+          # No pipe. `prisma migrate status | tee file` reports tee's exit code,
+          # which is how this guard printed "Guard OK" on a run where the
+          # database could not be reached. Capture, print, then judge the file.
+          npx prisma migrate status > "$STATUS_OUT" 2>&1 || true
+          cat "$STATUS_OUT"
+
+          if grep -qiE 'inconsistent|drift|not in sync|failed to apply' "$STATUS_OUT"; then
+            echo "::error::Aborting: migration history is inconsistent or drifted (${{ github.ref_name }})."
             exit 1
           fi
-          echo "Guard OK: history consistent (pending migrations are expected and will be applied next)."
+
+          # Fail closed. `migrate status` exits 1 BOTH when migrations are
+          # pending (expected — the next step applies them) and when the
+          # database is unreachable, so the exit code cannot tell those apart.
+          # Only one of these sentences proves the database answered and the
+          # history was actually read:
+          if ! grep -qiE 'Database schema is up to date|not yet been applied' "$STATUS_OUT"; then
+            echo "::error::Aborting: migrate status produced no recognisable result — cannot verify the database (${{ github.ref_name }})."
+            exit 1
+          fi
+
+          echo "Guard OK: database reachable, history consistent (pending migrations are applied by the next step)."
 
       - name: Apply migrations to production
         env:
