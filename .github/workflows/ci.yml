@@ -35,7 +35,12 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Smoke test (server boots + health check)
+      # Liveness, not readiness. /api/health now queries the database and returns
+      # 503 when it cannot reach one; CI has no database (and shouldn't need one
+      # to prove the server boots), so this probes /api/ping. Keeping the two
+      # separate is the point: conflating them is how a dead database stayed
+      # invisible behind a green health check.
+      - name: Smoke test (server boots + liveness probe)
         env:
           NEXT_PUBLIC_APP_URL: http://localhost:3000
           NEXT_PUBLIC_RESOLVER_URL: https://resolver.almsby.io
@@ -46,14 +51,14 @@ jobs:
         run: |
           npm run start &
           for i in $(seq 1 60); do
-            curl -sf http://localhost:3000/api/health > /dev/null && break
+            curl -sf http://localhost:3000/api/ping > /dev/null && break
             sleep 1
           done
-          curl -sf http://localhost:3000/api/health | grep -q '"ok":true' || {
-            echo "Health check failed" >&2
+          curl -sf http://localhost:3000/api/ping | grep -q '^ok$' || {
+            echo "Liveness probe failed: server did not boot" >&2
             exit 1
           }
-          echo "Health check passed"
+          echo "Liveness probe passed"
 
       - name: Prisma schema validation
         run: |
