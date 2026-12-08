@@ -1,0 +1,62 @@
+name: DB reachability probe (temporary)
+
+# TEMPORARY diagnostic. Answers one question: can a GitHub-hosted runner reach
+# the production pooler host that `deploy-migrations.yml` fails to reach?
+# Uses only a junk password and the (non-secret) tenant name. Delete after use.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: DNS resolution
+        run: |
+          for h in \
+            aws-0-ca-central-1.pooler.supabase.com \
+            aws-1-ca-central-1.pooler.supabase.com \
+            aws-0-us-west-2.pooler.supabase.com \
+            aws-1-us-west-2.pooler.supabase.com \
+            db.jfhvvoryzhxuteaxakhj.supabase.co ; do
+            echo "== $h"
+            getent ahosts "$h" | head -3 || echo "  NO RESOLUTION"
+          done
+
+      - name: TCP reachability
+        run: |
+          for hp in \
+            aws-0-ca-central-1.pooler.supabase.com:5432 \
+            aws-0-ca-central-1.pooler.supabase.com:6543 \
+            aws-1-ca-central-1.pooler.supabase.com:5432 \
+            aws-1-us-west-2.pooler.supabase.com:5432 ; do
+            h="${hp%:*}"; p="${hp#*:}"
+            if timeout 10 bash -c "cat < /dev/null > /dev/tcp/$h/$p" 2>/dev/null; then
+              echo "$hp -> TCP OPEN"
+            else
+              echo "$hp -> NO TCP"
+            fi
+          done
+
+      - name: Postgres auth class (junk password)
+        run: |
+          command -v psql >/dev/null || { echo "psql not installed"; exit 0; }
+          probe() {
+            label="$1"; host="$2"; port="$3"; tenant="$4"
+            out=$(PGPASSWORD=probe-junk-password PGCONNECT_TIMEOUT=10 \
+              psql "host=$host port=$port user=postgres.$tenant dbname=postgres sslmode=require" \
+              -c "select 1" 2>&1 || true)
+            case "$out" in
+              *"password authentication failed"*) verdict="tenant EXISTS (password wrong)";;
+              *"tenant/user"*"not found"*)        verdict="tenant NOT on this host";;
+              *"timeout"*|*"could not connect"*|*"Connection refused"*) verdict="host UNREACHABLE";;
+              *) verdict="other: $(echo "$out" | head -2 | tr '\n' ' ')";;
+            esac
+            echo "$label -> $verdict"
+          }
+          probe "prod  @ aws-0-ca-central-1:5432" aws-0-ca-central-1.pooler.supabase.com 5432 jfhvvoryzhxuteaxakhj
+          probe "prod  @ aws-0-ca-central-1:6543" aws-0-ca-central-1.pooler.supabase.com 6543 jfhvvoryzhxuteaxakhj
+          probe "stg   @ aws-1-us-west-2:5432 (control)" aws-1-us-west-2.pooler.supabase.com 5432 ohejdpmvccpufqludvru
