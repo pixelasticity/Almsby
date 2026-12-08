@@ -5,6 +5,10 @@ on:
     branches:
       - development
       - master
+  # Manual re-run without an empty commit. The ref selects the target:
+  #   --ref development -> staging job, --ref master -> production job.
+  # Both branches must carry this trigger for either dispatch to work.
+  workflow_dispatch:
 
 jobs:
   staging:
