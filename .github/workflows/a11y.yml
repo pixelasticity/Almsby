@@ -18,6 +18,10 @@ jobs:
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-dummy-key
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+      # CI provisions no database, so the scan must skip DB-backed routes:
+      # without one they render a 500 whose only finding is a missing <title>.
+      # Story-page a11y is covered by a local run against a real database.
+      A11Y_INCLUDE_DB_ROUTES: "0"
 
     steps:
       - uses: actions/checkout@v7
