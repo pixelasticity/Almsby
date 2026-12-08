@@ -116,12 +116,12 @@ jobs:
     steps:
       - name: Count the live-submitted row, then remove it
         run: |
-          psql "$DATABASE_URL" -v email="$PROBE_EMAIL" -Atc \
-            "select count(*) from \"EarlyAccessEmail\" where email = :'email'"
-          psql "$DATABASE_URL" -v email="$PROBE_EMAIL" -Atc \
-            "select id || ' | ' || email || ' | ' || coalesce(locale,'-') || ' | ' || coalesce(source,'-') from \"EarlyAccessEmail\" where email = :'email'"
-          psql "$DATABASE_URL" -v email="$PROBE_EMAIL" -Atc \
-            "delete from \"EarlyAccessEmail\" where email = :'email' returning email"
-          echo "remaining rows for probe:"
-          psql "$DATABASE_URL" -v email="$PROBE_EMAIL" -Atc \
-            "select count(*) from \"EarlyAccessEmail\" where email = :'email'"
+          q() { psql "$DATABASE_URL" -At -v ON_ERROR_STOP=1 -c "$1"; }
+          echo "--- row count ---"
+          q "select count(*) from \"EarlyAccessEmail\" where email = '$PROBE_EMAIL'"
+          echo "--- row contents (id | email | locale | source) ---"
+          q "select id || ' | ' || email || ' | ' || coalesce(locale,'-') || ' | ' || coalesce(source,'-') from \"EarlyAccessEmail\" where email = '$PROBE_EMAIL'"
+          echo "--- delete probe row ---"
+          q "delete from \"EarlyAccessEmail\" where email = '$PROBE_EMAIL' returning email"
+          echo "--- remaining ---"
+          q "select count(*) from \"EarlyAccessEmail\" where email = '$PROBE_EMAIL'"
