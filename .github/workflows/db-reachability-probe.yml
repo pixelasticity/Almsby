@@ -60,3 +60,39 @@ jobs:
           probe "prod  @ aws-0-ca-central-1:5432" aws-0-ca-central-1.pooler.supabase.com 5432 jfhvvoryzhxuteaxakhj
           probe "prod  @ aws-0-ca-central-1:6543" aws-0-ca-central-1.pooler.supabase.com 6543 jfhvvoryzhxuteaxakhj
           probe "stg   @ aws-1-us-west-2:5432 (control)" aws-1-us-west-2.pooler.supabase.com 5432 ohejdpmvccpufqludvru
+
+  prisma-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+
+      - name: Which connection-string shape makes Prisma report P1001?
+        run: |
+          REF=jfhvvoryzhxuteaxakhj
+          JUNK=probe-junk-password
+          HOST=aws-0-ca-central-1.pooler.supabase.com
+          run_case() {
+            label="$1"; url="$2"
+            out=$(DATABASE_URL="$url" DIRECT_URL="$url" npx prisma migrate status 2>&1 || true)
+            case "$out" in
+              *P1001*)                v="P1001 cannot reach";;
+              *P1000*)                v="P1000 auth failed (= host+tenant OK)";;
+              *ENOTFOUND*|*"tenant/user"*) v="tenant not found";;
+              *"up to date"*)         v="CONNECTED";;
+              *"not yet been applied"*) v="CONNECTED (pending migrations)";;
+              *)                      v="other: $(printf '%s' "$out" | grep -iE 'error|fatal' | head -1)";;
+            esac
+            echo "$label -> $v"
+          }
+          run_case "no sslmode param        " "postgresql://postgres.$REF:$JUNK@$HOST:5432/postgres"
+          run_case "sslmode=require         " "postgresql://postgres.$REF:$JUNK@$HOST:5432/postgres?sslmode=require"
+          run_case "sslmode=require+pgbouncer" "postgresql://postgres.$REF:$JUNK@$HOST:5432/postgres?sslmode=require&pgbouncer=true"
+          run_case "sslmode=disable         " "postgresql://postgres.$REF:$JUNK@$HOST:5432/postgres?sslmode=disable"
+          run_case "no-ssl on 6543          " "postgresql://postgres.$REF:$JUNK@$HOST:6543/postgres"
+          run_case "direct db.* (ipv6-only) " "postgresql://postgres.$REF:$JUNK@db.$REF.supabase.co:5432/postgres?sslmode=require"
