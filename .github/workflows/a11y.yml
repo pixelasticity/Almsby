@@ -35,6 +35,10 @@ jobs:
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-dummy-key
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
+      # The story page normalizes photo URLs on read, which reads this. Without
+      # it the route throws "Missing required environment variable" and returns
+      # 500 — the page a scanned garment opens. Dummy value: no uploads here.
+      R2_PUBLIC_DOMAIN: ci-dummy.r2.dev
 
     steps:
       - uses: actions/checkout@v7
