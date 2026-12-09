@@ -15,6 +15,9 @@
  *     500 page whose only finding is a missing <title>, which is not a defect.
  *
  * Prerequisites: a production server on :3000 (`npm run build && npm run start`).
+ * For the DB-backed routes, seed a disposable database first:
+ *   npx prisma migrate deploy
+ *   npx prisma db execute --file .github/fixtures/a11y-story.sql --schema prisma/schema.prisma
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
