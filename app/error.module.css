@@ -49,6 +49,8 @@
 }
 
 .link {
-  color: var(--blue-500);
+  /* blue-500 is 2.6:1 on this card (primary-200); blue-700 is 6.1:1. This link
+     is the only way off the error page for a shopper, so it has to be legible. */
+  color: var(--blue-700);
   text-decoration: underline;
 }

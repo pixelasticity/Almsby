@@ -61,13 +61,28 @@ try {
   const context = await browser.newContext();
   const page = await context.newPage();
 
+  // A page that threw is not a page worth scoring: axe on an error boundary
+  // reports the boundary's own styling and says nothing about the route. Track
+  // both, so a broken route fails loudly instead of passing as "0 violations".
+  let pageErrors = [];
+  let consoleErrors = [];
+  page.on("pageerror", (e) => pageErrors.push(e.message));
+  page.on("console", (m) => {
+    // Asset 404s land here too (a missing favicon is not an a11y defect), so
+    // these are reported but not treated as failures.
+    if (m.type() === "error") consoleErrors.push(m.text());
+  });
+
   // Analyze the settled UI, not entrance animations sampled at partial
   // opacity. Emulating reduced motion makes our global reduce-motion CSS
   // complete all animations instantly — and exercises that code path too.
   await page.emulateMedia({ reducedMotion: "reduce" });
 
   for (const route of ROUTES) {
-    await page.goto(`${BASE_URL}${route}`, { waitUntil: "load" });
+    pageErrors = [];
+    consoleErrors = [];
+    const response = await page.goto(`${BASE_URL}${route}`, { waitUntil: "load" });
+    const status = response?.status() ?? 0;
 
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -80,7 +95,26 @@ try {
       BLOCKING_IMPACTS.has(v.impact)
     );
 
-    console.log(`\n=== ${route} — ${results.violations.length} violation type(s) ===`);
+    console.log(
+      `\n=== ${route} — HTTP ${status} — ${results.violations.length} violation type(s) ===`
+    );
+
+    // A non-2xx response or a thrown page is a failure in its own right: any
+    // axe findings on such a page describe the fallback UI, not the route.
+    if (status < 200 || status >= 300) {
+      console.log(`[BLOCKING] route responded ${status}`);
+      failed = true;
+    }
+    if (pageErrors.length > 0) {
+      console.log(`[BLOCKING] ${pageErrors.length} uncaught page error(s):`);
+      for (const message of pageErrors.slice(0, 5)) console.log(`  ${message}`);
+      failed = true;
+    }
+    if (consoleErrors.length > 0) {
+      console.log(`[warning ] ${consoleErrors.length} console error(s):`);
+      for (const message of consoleErrors.slice(0, 5)) console.log(`  ${message}`);
+    }
+
     for (const v of results.violations) {
       const tag = BLOCKING_IMPACTS.has(v.impact) ? "BLOCKING" : "warning ";
       console.log(
