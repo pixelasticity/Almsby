@@ -318,7 +318,10 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--blue-500);
+  /* blue-500 is 3.3:1 on the passport panel (primary-100) — below AA for 13px
+     bold text. blue-600 is 5.1:1 and stays in the same family. This heading is
+     on the consumer story page, not just the studio, so the ratio is retail. */
+  color: var(--blue-600);
 }
 
 .passportGrid {

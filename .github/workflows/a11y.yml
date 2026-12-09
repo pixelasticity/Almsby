@@ -8,6 +8,23 @@ on:
 jobs:
   axe-scan:
     runs-on: ubuntu-latest
+    # The scan covers /s/[gtin] — the page a scanned garment opens — so CI needs
+    # a database that page can actually read. This throwaway Postgres is migrated
+    # and seeded by the steps below; it is never a real environment.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     # Dummy env for every step: public pages don't touch the DB/auth, but
     # env.ts requires the vars to exist at build and request time. NEXT_PUBLIC_*
     # are inlined during `build`, hence set here rather than only at runtime.
@@ -18,10 +35,6 @@ jobs:
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-dummy-key
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       DIRECT_URL: postgresql://ci:ci@localhost:5432/ci
-      # CI provisions no database, so the scan must skip DB-backed routes:
-      # without one they render a 500 whose only finding is a missing <title>.
-      # Story-page a11y is covered by a local run against a real database.
-      A11Y_INCLUDE_DB_ROUTES: "0"
 
     steps:
       - uses: actions/checkout@v7
@@ -34,6 +47,20 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Wait for the database
+        run: |
+          for i in $(seq 1 30); do
+            pg_isready -h localhost -p 5432 -U ci -d ci && break
+            sleep 1
+          done
+          pg_isready -h localhost -p 5432 -U ci -d ci
+
+      - name: Apply migrations to the CI database
+        run: npx prisma migrate deploy
+
+      - name: Seed the published story fixture
+        run: npx prisma db execute --file .github/fixtures/a11y-story.sql --schema prisma/schema.prisma
 
       - name: Install Playwright browser (Chromium)
         run: npx playwright install --with-deps chromium

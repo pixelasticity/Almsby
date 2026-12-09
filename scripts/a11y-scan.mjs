@@ -8,11 +8,11 @@
  *
  * Two route groups, because they have different prerequisites:
  *   - DB_FREE_ROUTES render with no database.
- *   - DB_ROUTES need a reachable database and a seeded product. They are
- *     included by default (local runs have a database) and excluded with
- *     A11Y_INCLUDE_DB_ROUTES=0, which is what CI sets because it provisions no
- *     database. Scanning them without one yields a 500 page whose only finding
- *     is a missing <title> — not an a11y defect, and it masks real ones.
+ *   - DB_ROUTES need a reachable database. CI provides one (a throwaway
+ *     Postgres service, migrated and seeded by the workflow), so both groups
+ *     run there. Set A11Y_INCLUDE_DB_ROUTES=0 to scan only the DB-free routes
+ *     when no database is available; scanning DB routes without one yields a
+ *     500 page whose only finding is a missing <title>, which is not a defect.
  *
  * Prerequisites: a production server on :3000 (`npm run build && npm run start`).
  */
@@ -30,8 +30,12 @@ const CHANNEL = process.env.A11Y_CHANNEL || undefined;
 // Add authenticated routes here once CI provisions a session for them.
 const DB_FREE_ROUTES = ["/", "/sign-in", "/sign-up"];
 
-// Need a reachable database with a seeded product (see file header).
-const DB_ROUTES = ["/s/00012345678905"];
+// Need a reachable database. CI migrates a throwaway Postgres and loads
+// .github/fixtures/a11y-story.sql before scanning, so these run there too.
+const DB_ROUTES = [
+  "/s/00012345678905", // published story — the page a scanned garment opens
+  "/s/00012345678912", // valid GTIN, no product → Coming Soon (pre-launch state)
+];
 
 const INCLUDE_DB_ROUTES = process.env.A11Y_INCLUDE_DB_ROUTES !== "0";
 const ROUTES = INCLUDE_DB_ROUTES
