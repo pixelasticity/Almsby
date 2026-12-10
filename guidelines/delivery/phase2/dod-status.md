@@ -380,26 +380,51 @@ and cost, and dynamic rendering satisfies the DoD's underlying intent —
 "page updates reflect after publish without a full rebuild" — trivially, with
 zero stale-page risk (no stale window can exist when nothing is cached).
 
-Evidence (local probes, 2026-09-24, `next build` + `next start` +
-`NEXT_PRIVATE_DEBUG_CACHE=1`):
+Evidence (local probes, 2026-09-24; root cause isolated 2026-12-09 with
+`next build` + `next start` + `NEXT_PRIVATE_DEBUG_CACHE=1` + `curl -D -`):
 
 - The route carries `revalidate = false`, and save/publish/unpublish call
   `revalidatePath` (both route-group spellings) after each committed write only.
 - Probe: both spellings reach the cache layer as
   `_N_T_/(public)/s/[gtin]/page` and `_N_T_/s/[gtin]/page` tags — batched, no errors.
 - BUT the route renders **dynamically per request**: `Cache-Control: private,
-  no-cache, no-store`, zero cache events. Re-running with the locale cookie
-  removed from `i18n/request.ts` changed nothing, so cookie-locale is not the
-  sole cause; the never-adopted next-intl static pattern (`setRequestLocale` is
-  called nowhere) is the remaining suspect.
+  no-cache, no-store`, zero cache events.
+- **Confirmed: there are TWO independent gates, and both must be fixed.**
+  1. `i18n/request.ts` calls `cookies()`; the root layout's `getLocale()` /
+     `getMessages()` and every page's `getTranslations()` all funnel through it.
+     Removing the cookie read flips `/` from `ƒ` to `○` — it is the dynamic gate
+     for the whole app.
+  2. A dynamic segment with no `generateStaticParams` gets no Route Cache entry.
+     Adding one to `/s/[gtin]` produced `x-nextjs-cache: HIT` and
+     `Cache-Control: s-maxage=31536000` for a listed GTIN, and `MISS` → `HIT`
+     for an unlisted one (on-demand generation works).
+  Fixing either alone leaves the route dynamic. The 2026-09-24 note that removing
+  the cookie "changed nothing" measured the route before it had
+  `generateStaticParams`; it was not evidence that cookie-locale was innocent.
+  The never-adopted `setRequestLocale` is *not* a separate gate.
 
 **Revisit trigger (when to do Option B):** scan volume makes the per-request
 render visible in latency or cost, or custom-domain support lands (each domain
-multiplies rendered scans). Option B = next-intl static rendering:
-`setRequestLocale` across layouts/pages, plus either a cookie-free request
-config (the dashboard loses cookie locale unless the locale moves into the URL)
-or URL-prefixed locales (`localePrefix: 'as-needed'` keeps `/s/{gtin}` canonical
-for English). Then re-run the HIT→MISS probe above and close this item.
+multiplies rendered scans).
+
+**Option B recipe (mechanical when the trigger fires):**
+
+1. Move locale into the URL — cookie-only locale can never be static.
+   `localePrefix: 'as-needed'` keeps `/s/{gtin}` canonical in English and adds
+   `/es/s/{gtin}`; next-intl then needs the `app/[locale]` restructure and
+   `setRequestLocale` in layouts/pages, with `/01/[gtin]` and `/api` outside the
+   prefix. (`setRequestLocale` alone, with the cookie still read in
+   `getRequestConfig`, does not help.)
+2. Add `generateStaticParams` to `/s/[gtin]`: return published GTINs, or `[]`
+   for pure on-demand generation (avoids a build-time DB dependency).
+3. Keep `revalidate = false` and the existing
+   `revalidatePath("/s/[gtin]", "page")` — a route pattern with a dynamic
+   segment requires the `type` argument, and the call sites already pass it.
+4. Re-run the probe; expect `s-maxage=31536000` and `HIT`, then close this item.
+
+The "public inputs only / no session reads" invariant on the page stays
+regardless: a `cookies()`/`headers()`/`getCurrentUser()` call there would
+re-dynamic it even after both gates are fixed.
 
 ## ❌ PENDING / NOT BUILT
 

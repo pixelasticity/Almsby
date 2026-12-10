@@ -9,14 +9,17 @@
  *
  * ISR per Phase 2 brief §4 ("required, not optional"): revalidate = false states
  * the intent, and save/publish bust the route via revalidatePath — BUT the
- * route currently renders DYNAMIC anyway (verified: private/no-store, no cache
- * events even with the locale cookie removed), so today every scan is fresh
- * and the invalidation calls are inert no-ops. Making it actually static is an
- * i18n-architecture question (cookie-locale + next-intl setRequestLocale were
- * never adopted repo-wide) — the decision is recorded in
- * guidelines/delivery/phase2/dod-status.md (§ISR): accepted as dynamic for now
- * (option A), with the revisit trigger for a static migration. Not a bug in
- * this file. Do not add session reads regardless (they'd lock dynamic forever).
+ * route currently renders DYNAMIC anyway, so today every scan is fresh and the
+ * invalidation calls are inert no-ops. Diagnosed 2026-12-09: TWO gates, both
+ * required. (1) i18n/request.ts reads cookies(), via the root layout's
+ * getLocale()/getMessages() and every getTranslations(). (2) A dynamic segment
+ * with no generateStaticParams gets no Route Cache entry. Removing cookies alone
+ * makes the app static-capable but leaves this route uncached; adding
+ * generateStaticParams alone does nothing while cookies are read. The full
+ * cause and migration recipe are in dod-status.md (§ISR) — accepted as dynamic
+ * for now (option A) with a revisit trigger. Not a bug in this file. Do not add
+ * session reads regardless: they would re-dynamic the route even after both
+ * gates are fixed.
  *
  * Crawler signals: published pages carry a canonical URL on the resolver host
  * (one page, two hosts — see lib/story/url.ts) plus Schema.org Product JSON-LD
